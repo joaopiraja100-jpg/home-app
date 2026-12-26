@@ -4,3 +4,12 @@ A private app for organising a shared home: tasks, shopping, plants and pets.
 
 - [Initial decisions](docs/initial-decisions.md)
 - [Design](docs/design.md)
+
+## Agent skills
+
+The project uses [Matt Pocock's skills](https://github.com/mattpocock/skills), pinned to v1.3.2 in `.claude/settings.json`. If Claude Code does not offer them after you trust the folder, install them:
+
+```bash
+claude plugin marketplace add mattpocock/skills@v1.3.2 --scope project
+claude plugin install mattpocock-skills@mattpocock --scope project
+```
