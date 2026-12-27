@@ -18,6 +18,10 @@ Import each person's bank transactions automatically, classify them, and let eac
 - Access is read-only. The app never starts payments and never asks for a bank password.
 - Disconnecting a bank stops the import and deletes its private transactions. Expenses already shared stay.
 
+### Accepted limitation
+
+Privacy here means privacy inside the app. Whoever runs the server can technically read its database, including private transactions. This was accepted on 2026-12-27 and will not be addressed for now, so the app must not claim otherwise.
+
 ## Classification
 
 - Each transaction gets a suggested category and a suggested decision: share, with a split, or keep private.
@@ -46,6 +50,5 @@ Sources: [personal use guide](https://docs.pluggy.ai/pt/docs/guides/meu-pluggy-p
 
 ## Open questions
 
-- Whoever runs the server can technically read its database. Should private transactions be encrypted with a key that only the owner's phone holds, or never leave that phone?
 - How long are private transactions kept?
 - Is importing files enough, or is the automatic connection worth its upkeep?
