@@ -4,7 +4,8 @@ Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/to-spec`.
 
 ## Context
 
-- Private app for two people sharing one home. It will not be published or support several homes.
+- Private app for two people sharing one home. It will not be published in a store.
+- Anyone with the app can register, so data is separated by home from the start, even though only one home is expected in practice. A home never sees another home's data.
 - The code targets Android and iOS, but only Android is installed for now. iOS-specific code stays isolated.
 - The app is available in English (default) and Brazilian Portuguese, following the device language. The users read it in Brazilian Portuguese. Everything else in the project is in English.
 
@@ -14,6 +15,7 @@ Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/to-spec`.
 - **Routines:** list and calendar views, with a category filter.
 - **Shopping:** one shared list, with categories and "buy again".
 - **Plants:** a profile with photo, species, location, light, watering interval and whether the plant is toxic to pets.
+- **Access:** Google login, creating a home, and joining one with an invite code.
 - **Pets:** a profile with species and coat colour. Pet care is modelled as routines.
 
 ## Later versions
@@ -40,13 +42,24 @@ Letters, films and books, and finances are designed in the prototype but are not
 - Telling the other person about a missing confirmation is off by default, and only the owner can turn it on.
 - Lock screen text is discreet ("You have a reminder"), with an option to show the routine name.
 - Without an owner, both people get the reminder, and it disappears when one of them completes the task.
-- An overdue routine stays in Today and does not pile up repeated entries.
+- The day turns at midnight in the home's time zone, which is set when the home is created. Reminders follow that time zone even when a person travels.
+- A daily task not done by midnight is recorded as "not done", and the new day brings a new one. Tasks of less frequent routines stay overdue until done or skipped, without piling up repeated entries.
+- A task can be skipped. The routine moves to its next date and the history shows "skipped".
 - Watering intervals count from the last time it was done. Calendar routines keep their scheduled day.
 - Editing a routine applies from today onward. Its history never changes.
 - Deleting a routine removes it from Today, the list and future days. Past completions stay in the calendar. An undo is offered right after deleting.
 - Plants and pets can be archived: they leave the screens and their reminders stop, but the profile and history are kept. Deleting is a separate action, for something registered by mistake.
 - A phone that is offline may still ring for a task the other person already completed. An extra reminder is better than a missing one.
 - In the calendar, future waterings are forecasts, and daily routines get no marker in the month grid.
+
+## Homes and people
+
+- A home has at most two people, and a person belongs to one home at a time.
+- On first access, a person creates a home or enters an invite code.
+- An invite code works once, expires after 7 days and can be cancelled. It is shared as text. A link that opens the app is left for later because it needs a domain of our own.
+- Someone who already has a home can use an invite. The app warns that they will leave the current one.
+- The displayed name and photo come from the Google account, and the name can be changed.
+- Leaving a home and deleting an account have no screens in the first version.
 
 ## Architecture
 
@@ -63,6 +76,9 @@ Letters, films and books, and finances are designed in the prototype but are not
 - **Reminders:** local alarms on the device, so they work offline. Firebase carries notifications between devices.
 - **Login:** Google account. Anyone with the app can register; there is no list of allowed emails. A second person joins a home through an invite.
 - **Hosting:** Google Cloud Run for the API and the Supabase free plan, moving to a paid plan only if needed. The free plan has no automatic backups, so backups are ours.
+- **Backups:** a daily copy of the database in private Google storage, kept for 30 days, and a weekly copy of the photos. Recovery is tested before the app holds real data.
+- **Devices:** signing in on a new phone restores everything the old one had sent. A person can use two devices at once.
+- **Photos:** one per plant or pet, taken offline if needed, reduced on the device and sent later.
 - **Distribution:** Firebase App Distribution, without the Play Store. Check Google's official developer verification rules for Brazil before the first install.
 - **Testing:** sync is tested against a real PostgreSQL database.
 
@@ -72,9 +88,7 @@ Vertical slices, starting with "create and complete a task": database, API, sync
 
 ## Open questions
 
-- Whether open registration means the app supports several separate homes. The context above still says it does not.
-- How an invite works, how many people a home holds, and what happens when someone leaves.
-- When the day turns, and which time zone it follows.
-- Skipping a task without completing it.
-- Backup routine, photos and changing phones.
-- Screens for login, registration and invites, which are not in the approved prototype yet.
+- Details of schedules: several weekdays, several times a day, short months, and completing early or late.
+- Who can complete a routine that has an owner but does not repeat its reminder.
+- The app's displayed name and the oldest Android version to support.
+- Screens for login, creating a home, invites and skipping a task, which are not in the approved prototype yet.

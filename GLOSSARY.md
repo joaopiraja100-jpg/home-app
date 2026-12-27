@@ -18,6 +18,10 @@ _Avoid_: To-do, item, instance
 The record that a task was done, by whom and when. A task has at most one that counts.
 _Avoid_: Check, log entry
 
+**Skipped** (pt-BR: pulada):
+Said of a task that a person chose not to do this time, so the routine moves on. Different from "not done", which is a daily task that nobody completed by midnight.
+_Avoid_: Cancelled, postponed
+
 **Owner** (pt-BR: responsável):
 The one person a routine belongs to. A routine without an owner belongs to anyone in the home.
 _Avoid_: Assignee, user
@@ -34,6 +38,14 @@ _Avoid_: Inactive, removed
 
 ### People
 
+**Home** (pt-BR: casa):
+The space two people share in the app. Everything registered belongs to exactly one home.
+_Avoid_: Household, family, group, account
+
+**Member** (pt-BR: pessoa da casa):
+A person who belongs to a home. A home has at most two.
+_Avoid_: User, resident
+
 **Invite** (pt-BR: convite):
-What a person in a home sends so that someone else can join it.
+A single-use code that a member sends so that someone else can join the home.
 _Avoid_: Share link
