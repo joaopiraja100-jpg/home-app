@@ -6,6 +6,27 @@ Everything in this repository is written in English: the project name and descri
 
 User-facing text, including notifications, is never hardcoded. It lives in string resources, with resource keys in English. The app ships in two languages: English is the default, and Brazilian Portuguese (`pt-BR`) is the translation the users see. Every new string is added in both languages in the same change.
 
+## Writing user-facing text
+
+This rule applies to every string the user can read: screens, buttons, errors, empty states, notifications, accessibility labels and sample data, in both languages.
+
+Text must sound like something a person would say in everyday conversation. Text that reads as AI-written is a defect and is fixed before the change is finished.
+
+- Say only what the person needs at that moment. Do not explain how the app works or justify a rule.
+- Use the common word for an action: "Adicionar foto", not "Juntar uma foto"; "Agendar carta", not "Guardar até a data".
+- Prefer one short, complete sentence. Avoid clipped fragments, dramatic pauses, slogans and poetic phrasing.
+- Errors say what to do: "Informe o valor."
+- Write the Portuguese text as Portuguese, not as a translation of the English.
+- Read each new string aloud in its screen before finishing. If it sounds odd, rewrite it or remove it.
+
+| Avoid | Use |
+|---|---|
+| Marina ainda não confirmou. Só ela confirma, no celular dela. | Marina ainda não confirmou. |
+| Os dois recebem. O aviso some quando um concluir. | O lembrete vai para os dois. |
+| Sem internet. Pode continuar: o que você mudar é enviado quando o sinal voltar. | Você está sem internet. As mudanças serão enviadas quando a conexão voltar. |
+
+The prototype linked in `docs/design.md` is the reference for the Portuguese text.
+
 ## Context
 
 - Read `docs/initial-decisions.md` for scope, rules and architecture.
