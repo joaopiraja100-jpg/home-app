@@ -31,3 +31,17 @@ The prototype linked in `docs/design.md` is the reference for the Portuguese tex
 
 - Read `docs/initial-decisions.md` for scope, rules and architecture.
 - Read `docs/design.md` before building any screen.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues, reached through `gh api` REST calls. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` and `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
