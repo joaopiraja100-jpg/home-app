@@ -1,6 +1,6 @@
 # Design
 
-The approved direction is an illustrated window with the home's pets and plants. The navigable prototype is on a canvas, in Brazilian Portuguese: https://claude.ai/artifact/BKvFDZPFQPsttnE66RQZUk
+The approved direction is an illustrated window with the home's pets and plants. The full prototype was approved on 2026-12-27, so frontend work can start from it. It is on a canvas, in Brazilian Portuguese: https://claude.ai/artifact/BKvFDZPFQPsttnE66RQZUk
 
 ## Typography
 
