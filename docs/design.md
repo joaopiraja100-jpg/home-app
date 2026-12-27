@@ -33,7 +33,17 @@ Category is always shown by icon shape as well as colour.
 
 ## Navigation
 
-Under discussion. The current prototype has four tabs: Today, Routines, Shopping and Home. Home is an illustrated shelf that leads to plants, pets, letters, films and books, and finances.
+Five tabs, in this order:
+
+| Tab | Portuguese label | Content |
+|---|---|---|
+| Today | Hoje | What to do now |
+| Routines | Rotinas | Routines as a list or a calendar |
+| Shopping | Compras | The shared shopping list |
+| Us | Nós | Letters, and films, series and books |
+| Home | Casa | An illustrated shelf that leads to plants, pets and finances |
+
+The first version ships four tabs. Us appears when letters or films and books are built, and finances join the Home shelf later.
 
 The calendar is a view inside Routines, not a tab.
 

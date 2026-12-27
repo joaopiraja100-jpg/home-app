@@ -18,7 +18,7 @@ Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/grill-wit
 
 ## Later versions
 
-These areas are designed in the prototype but are not part of the first version.
+Letters, films and books, and finances are designed in the prototype but are not part of the first version. The bank connection has no design yet.
 
 - **Letters:** a text with an optional photo, delivered now or on a chosen date. It is not a chat. The recipient sees a sealed envelope, and a scheduled letter stays unknown to them until its date. The writer can edit or delete it until it is opened.
 - **Films and books:** suggestions with three states (want to, in progress, finished), a rating from each person, and a button that picks one at random.
@@ -65,7 +65,6 @@ Vertical slices, starting with "create and complete a task": database, API, sync
 
 ## Open questions
 
-- Navigation: which areas get their own tab (see [design](design.md)).
 - Login, and how the second person joins the home.
 - Editing and deleting routines, plants and pets.
 - Details of sync conflicts.
