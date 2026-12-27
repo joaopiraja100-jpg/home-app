@@ -1,6 +1,6 @@
 # Design
 
-The approved direction is an illustrated window with the home's pets and plants. The navigable prototype is on a private canvas, in Brazilian Portuguese: https://claude.ai/artifact/BKvFDZPFQPsttnE66RQZUk
+The approved direction is an illustrated window with the home's pets and plants. The navigable prototype is on a canvas, in Brazilian Portuguese: https://claude.ai/artifact/BKvFDZPFQPsttnE66RQZUk
 
 ## Typography
 
@@ -29,10 +29,13 @@ Category is always shown by icon shape as well as colour.
 | Plants | Drop | `#DDF0E3` | `#2B7A4B` |
 | Pets | Paw | `#FFE6CC` | `#A84E12` |
 | Personal | Person | `#EFE3F3` | `#7A3F8C` |
+| Bills | Receipt | `#FFF0C2` | `#7D5A00` |
 
 ## Navigation
 
-Five tabs: Today, Routines, Shopping, Plants, Pets. The calendar is a view inside Routines, not a tab.
+Under discussion. The current prototype has four tabs: Today, Routines, Shopping and Home. Home is an illustrated shelf that leads to plants, pets, letters, films and books, and finances.
+
+The calendar is a view inside Routines, not a tab.
 
 ## Interaction
 

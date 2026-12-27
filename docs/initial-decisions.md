@@ -1,6 +1,6 @@
 # Initial decisions
 
-Summary of the planning done on 2026-12-26. Input for `/grill-with-docs` and `/to-spec`.
+Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/grill-with-docs` and `/to-spec`.
 
 ## Context
 
@@ -16,7 +16,20 @@ Summary of the planning done on 2026-12-26. Input for `/grill-with-docs` and `/t
 - **Plants:** a profile with photo, species, location, light, watering interval and whether the plant is toxic to pets.
 - **Pets:** a profile with species and coat colour. Pet care is modelled as routines.
 
-Later: films, series and books; letters; household finances last.
+## Later versions
+
+These areas are designed in the prototype but are not part of the first version.
+
+- **Letters:** a text with an optional photo, delivered now or on a chosen date. It is not a chat. The recipient sees a sealed envelope, and a scheduled letter stays unknown to them until its date. The writer can edit or delete it until it is opened.
+- **Films and books:** suggestions with three states (want to, in progress, finished), a rating from each person, and a button that picks one at random.
+- **Finances:** the home's money only.
+  - Bills are routines with an amount and a due date. Registering a payment creates the expense.
+  - Each expense records amount, date, category and who paid. It is split in half, by a custom amount, or not split.
+  - The split is chosen per expense. The app remembers the last "half" or "not split" choice for each category.
+  - An expense that is not split counts in the monthly total but not in the settlement.
+  - A single balance shows who owes whom until it is marked as settled.
+  - Finishing the shopping can register an expense.
+- **Bank connection:** automatic import, classification and privacy rules, last of all. See [bank connection](bank-connection.md).
 
 ## Rules
 
@@ -52,6 +65,7 @@ Vertical slices, starting with "create and complete a task": database, API, sync
 
 ## Open questions
 
+- Navigation: which areas get their own tab (see [design](design.md)).
 - Login, and how the second person joins the home.
 - Editing and deleting routines, plants and pets.
 - Details of sync conflicts.
