@@ -98,4 +98,4 @@ Vertical slices, starting with "create and complete a task": database, API, sync
 
 ## Open questions
 
-- Screens for login, creating a home, invites, settings, skipping a task, several weekdays and correcting a date. They are being added to the prototype and need approval before frontend work on them.
+None for the first version. The edit screens in the prototype do not yet cover changing a plant's or pet's photo, or a pet's species and coat colour; the spec must include them.

@@ -1,6 +1,6 @@
 # Design
 
-The approved direction is an illustrated window with the home's pets and plants. The full prototype was approved on 2026-12-27, so frontend work can start from it. It is on a canvas, in Brazilian Portuguese: https://claude.ai/artifact/BKvFDZPFQPsttnE66RQZUk
+The approved direction is an illustrated window with the home's pets and plants. The full prototype, including sign-in, invites, settings and editing, was approved on 2026-12-27, so frontend work can start from it. It is on a canvas, in Brazilian Portuguese: https://claude.ai/artifact/BKvFDZPFQPsttnE66RQZUk
 
 ## Typography
 
@@ -45,11 +45,12 @@ Five tabs, in this order:
 
 The first version ships four tabs. Us appears when letters or films and books are built, and finances join the Home shelf later.
 
-The calendar is a view inside Routines, not a tab.
+The calendar is a view inside Routines, not a tab. Settings open from a button at the top of Home. Sign-in and invite screens have no tab bar.
 
 ## Interaction
 
 - Touch targets are at least 44 units on each side.
 - The completion control sits on the right of a task row; the category icon sits on the left.
+- Deleting or archiving takes effect at once and offers an undo in a short message above the tab bar.
 - Losing the connection never blocks an action. The app shows a short notice and sends the changes later.
 - Plants look healthy or wilted according to their watering status.
