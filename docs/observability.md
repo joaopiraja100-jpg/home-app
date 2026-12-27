@@ -26,16 +26,44 @@ It must answer three questions: did the reminder ring, did the change reach the 
 
 Records are referred to by ID only. Log calls accept known fields, not whole objects. The simulation fills the app with recognisable text and fails if any of it appears in a log, a trace or a diagnostic event.
 
-## Alerts
+## Monitoring
+
+Everything is read in one place, the project's Google Cloud console, from a computer or its phone app. Crashes are in the Firebase console, and the dashboard links to them. There is no monitoring screen inside the app.
+
+**One dashboard**, defined in a file in this repository so that it is reviewed and restored like code. From top to bottom it answers:
+
+1. **Is it working now?** API up or down, errors, response time, database size, age of the last backup.
+2. **Are the phones in sync?** For each device: last contact, app version, number and age of unsent changes, last sync failure.
+3. **Did the reminders ring?** For each device and day: scheduled, shown, confirmed, snoozed, missed, and whether the phone allows reminders.
+4. **Are pushes arriving?** Sent, failed and retried.
+
+**Saved searches**, also in the repository:
+
+- everything about one operation, from the tap on one phone to the update on the other;
+- everything from one device on one day;
+- all reminders that were scheduled and never shown;
+- rejected operations and why.
+
+Devices appear by ID and phone model, never by the person's name. A phone that is offline reports later, so its latest data can be missing. The dashboard shows the time of the last contact so that silence is not read as "all good".
+
+### Alerts
 
 An email goes to the maintainer when:
 
 - the API is unreachable or keeps returning errors;
 - no backup has finished in the last 26 hours;
-- push delivery keeps failing.
+- push delivery keeps failing;
+- a phone reported reminders that were scheduled and not shown;
+- a phone has not made contact for 3 days.
+
+Keep the list this short: an alert that is usually ignored gets fixed or removed. Google announced a small monthly charge for each alert condition, so check the current price when setting them up.
+
+### Checking that monitoring works
+
+Monitoring is tested like any other feature. Before the app holds real data, each alert is triggered on purpose once, and one operation is followed from end to end with the saved search.
 
 ## In development
 
-The simulation writes the same logs to local files, with no Google account needed. The production build does not write debug logs.
+The simulation writes the same logs to local files, with no Google account needed, and ends with a summary that follows the dashboard: sync, reminders, pushes and errors for each simulated phone. The production build does not write debug logs.
 
 Check the free limits of each Google service before the first deployment.
