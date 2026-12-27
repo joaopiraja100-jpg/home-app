@@ -1,6 +1,6 @@
 # Initial decisions
 
-Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/grill-with-docs` and `/to-spec`.
+Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/to-spec`. Terms are defined in the [glossary](../GLOSSARY.md).
 
 ## Context
 
@@ -42,21 +42,28 @@ Letters, films and books, and finances are designed in the prototype but are not
 - Without an owner, both people get the reminder, and it disappears when one of them completes the task.
 - An overdue routine stays in Today and does not pile up repeated entries.
 - Watering intervals count from the last time it was done. Calendar routines keep their scheduled day.
+- Editing a routine applies from today onward. Its history never changes.
+- Deleting a routine removes it from Today, the list and future days. Past completions stay in the calendar. An undo is offered right after deleting.
+- Plants and pets can be archived: they leave the screens and their reminders stop, but the profile and history are kept. Deleting is a separate action, for something registered by mistake.
+- A phone that is offline may still ring for a task the other person already completed. An extra reminder is better than a missing one.
 - In the calendar, future waterings are forecasts, and daily routines get no marker in the month grid.
 
 ## Architecture
 
 - **App:** Kotlin, Compose Multiplatform and Room. Flow: screen, ViewModel, repository, Room. Only the synchroniser talks to the network.
-- **API:** our own, in Go, with an OpenAPI contract. The app never reads or writes data in Supabase directly.
+- **API:** our own, in Go, with an OpenAPI contract. The app never reads or writes data in Supabase directly. See [ADR 0001](adr/0001-own-api-with-supabase-as-infrastructure.md).
 - **Supabase:** infrastructure only (PostgreSQL, authentication and photo storage), with our own backups.
 - **Offline first:** every action is written to the device and added to an outbox.
 - **Our own sync:**
   - operations carry a unique ID, so retries do not create duplicates;
   - each batch is applied in one transaction;
   - changes are pulled by version;
-  - on conflict, the last write to reach the server wins;
+  - conflicts are merged field by field, see [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md);
   - completions are separate records, and deletions are soft.
 - **Reminders:** local alarms on the device, so they work offline. Firebase carries notifications between devices.
+- **Login:** Google account. Anyone with the app can register; there is no list of allowed emails. A second person joins a home through an invite.
+- **Hosting:** Google Cloud Run for the API and the Supabase free plan, moving to a paid plan only if needed. The free plan has no automatic backups, so backups are ours.
+- **Distribution:** Firebase App Distribution, without the Play Store. Check Google's official developer verification rules for Brazil before the first install.
 - **Testing:** sync is tested against a real PostgreSQL database.
 
 ## Build order
@@ -65,7 +72,9 @@ Vertical slices, starting with "create and complete a task": database, API, sync
 
 ## Open questions
 
-- Login, and how the second person joins the home.
-- Editing and deleting routines, plants and pets.
-- Details of sync conflicts.
-- API hosting (suggested: Google Cloud Run) and the backup routine.
+- Whether open registration means the app supports several separate homes. The context above still says it does not.
+- How an invite works, how many people a home holds, and what happens when someone leaves.
+- When the day turns, and which time zone it follows.
+- Skipping a task without completing it.
+- Backup routine, photos and changing phones.
+- Screens for login, registration and invites, which are not in the approved prototype yet.
