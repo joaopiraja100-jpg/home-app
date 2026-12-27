@@ -6,6 +6,8 @@ Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/to-spec`.
 
 - Private app for two people sharing one home. It will not be published in a store.
 - Anyone with the app can register, so data is separated by home from the start, even though only one home is expected in practice. A home never sees another home's data.
+- The name shown on the phone is "Nossa Casa".
+- The oldest supported version is Android 10.
 - The code targets Android and iOS, but only Android is installed for now. iOS-specific code stays isolated.
 - The app is available in English (default) and Brazilian Portuguese, following the device language. The users read it in Brazilian Portuguese. Everything else in the project is in English.
 
@@ -36,7 +38,13 @@ Letters, films and books, and finances are designed in the prototype but are not
 ## Rules
 
 - A task belongs to anyone by default. Whoever completes it is recorded, and either person can undo it.
-- A routine can have an owner. Its reminder goes only to that person.
+- A routine can have an owner. Its reminder goes only to that person, but either person can complete it, unless it repeats the reminder until confirmed.
+- A weekly routine can fall on several weekdays.
+- Something done several times a day is registered as separate routines, such as "morning food" and "evening food".
+- A monthly routine on a day that a month does not have falls on the last day of that month.
+- The time is optional. A task without a time goes at the end of Today and has no reminder.
+- Completing early counts for the next scheduled task. Intervals such as watering restart from the day it was done.
+- The date of a completion can be corrected to today or an earlier day, and the next date is recalculated.
 - "Remind until confirmed" repeats the reminder every 5, 10, 15, 30 or 60 minutes. If the routine has an owner, only the owner can confirm; the other person sees the status.
 - Without confirmation, reminders stop at midnight and the day is recorded as "not confirmed".
 - Telling the other person about a missing confirmation is off by default, and only the owner can turn it on.
@@ -45,6 +53,8 @@ Letters, films and books, and finances are designed in the prototype but are not
 - The day turns at midnight in the home's time zone, which is set when the home is created. Reminders follow that time zone even when a person travels.
 - A daily task not done by midnight is recorded as "not done", and the new day brings a new one. Tasks of less frequent routines stay overdue until done or skipped, without piling up repeated entries.
 - A task can be skipped. The routine moves to its next date and the history shows "skipped".
+- Registering a plant creates its watering routine. It appears in Routines, but the interval is edited in the plant's profile. Archiving the plant ends it.
+- Shopping items with the same name, ignoring case, become one item, including when both people add them offline.
 - Watering intervals count from the last time it was done. Calendar routines keep their scheduled day.
 - Editing a routine applies from today onward. Its history never changes.
 - Deleting a routine removes it from Today, the list and future days. Past completions stay in the calendar. An undo is offered right after deleting.
@@ -88,7 +98,4 @@ Vertical slices, starting with "create and complete a task": database, API, sync
 
 ## Open questions
 
-- Details of schedules: several weekdays, several times a day, short months, and completing early or late.
-- Who can complete a routine that has an owner but does not repeat its reminder.
-- The app's displayed name and the oldest Android version to support.
-- Screens for login, creating a home, invites and skipping a task, which are not in the approved prototype yet.
+- Screens for login, creating a home, invites, settings, skipping a task, several weekdays and correcting a date. They are being added to the prototype and need approval before frontend work on them.

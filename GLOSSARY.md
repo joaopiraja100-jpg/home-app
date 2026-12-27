@@ -49,3 +49,9 @@ _Avoid_: User, resident
 **Invite** (pt-BR: convite):
 A single-use code that a member sends so that someone else can join the home.
 _Avoid_: Share link
+
+### Shopping
+
+**Shopping item** (pt-BR: item de compra):
+Something the home needs to buy. An item exists once in the list, whoever added it.
+_Avoid_: Product, task
