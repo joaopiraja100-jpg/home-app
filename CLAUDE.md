@@ -27,6 +27,12 @@ Text must sound like something a person would say in everyday conversation. Text
 
 The prototype linked in `docs/design.md` is the reference for the Portuguese text.
 
+## Checking a change
+
+Never say that a change works without having seen it work. Follow "Every change made by Claude" in `docs/testing.md`: tests, coverage, simulation, screenshots and logs, then a report of what was and was not checked.
+
+New behaviour that can fail out of sight, such as sync, reminders and background work, gets logs or diagnostic events in the same change. Never log personal content. See `docs/observability.md`.
+
 ## Context
 
 - Read `docs/initial-decisions.md` for scope, rules and architecture.

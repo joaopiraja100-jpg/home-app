@@ -4,6 +4,8 @@ A private app for organising a shared home: tasks, shopping, plants and pets.
 
 - [Initial decisions](docs/initial-decisions.md)
 - [Design](docs/design.md)
+- [Testing](docs/testing.md)
+- [Logs and telemetry](docs/observability.md)
 - [Bank connection and expense privacy](docs/bank-connection.md) (planned)
 
 ## Agent skills

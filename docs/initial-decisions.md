@@ -90,7 +90,8 @@ Letters, films and books, and finances are designed in the prototype but are not
 - **Devices:** signing in on a new phone restores everything the old one had sent. A person can use two devices at once.
 - **Photos:** one per plant or pet, taken offline if needed, reduced on the device and sent later.
 - **Distribution:** Firebase App Distribution, without the Play Store. Check Google's official developer verification rules for Brazil before the first install.
-- **Testing:** sync is tested against a real PostgreSQL database.
+- **Testing:** through the API's HTTP interface with a real PostgreSQL database, and through the app's screens. Coverage is enforced, and Claude checks each change in a simulation with two phones. See [testing](testing.md).
+- **Logs and telemetry:** structured logs, traces, diagnostic events and crash reports, without personal content. See [logs and telemetry](observability.md).
 
 ## Build order
 
