@@ -39,6 +39,7 @@ Letters, films and books, and finances are designed in the prototype but are not
 
 - A task belongs to anyone by default. Whoever completes it is recorded, and either person can undo it.
 - A routine can have an owner. Its reminder goes only to that person, but either person can complete it, unless it repeats the reminder until confirmed.
+- A pet routine can be about one pet or all of them. Archiving a pet stops only the routines about that pet.
 - A weekly routine can fall on several weekdays.
 - Something done several times a day is registered as separate routines, such as "morning food" and "evening food".
 - A monthly routine on a day that a month does not have falls on the last day of that month.
@@ -83,6 +84,7 @@ Letters, films and books, and finances are designed in the prototype but are not
   - changes are pulled by version;
   - conflicts are merged field by field, see [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md);
   - completions are separate records, and deletions are soft.
+- **Events:** a small event log in PostgreSQL runs follow-up work on the server, starting with the push to the other phone. See [ADR 0004](adr/0004-events-in-postgres.md).
 - **Reminders:** local alarms on the device, so they work offline. Firebase carries notifications between devices.
 - **Login:** Google account. Anyone with the app can register; there is no list of allowed emails. A second person joins a home through an invite.
 - **Hosting:** Google Cloud Run for the API and the Supabase free plan, moving to a paid plan only if needed. The free plan has no automatic backups, so backups are ours.
@@ -99,4 +101,4 @@ Vertical slices, starting with "create and complete a task": database, API, sync
 
 ## Open questions
 
-None for the first version. The edit screens in the prototype do not yet cover changing a plant's or pet's photo, or a pet's species and coat colour; the spec must include them.
+None for the first version.

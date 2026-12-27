@@ -35,7 +35,7 @@ Everything is read in one place, the project's Google Cloud console, from a comp
 1. **Is it working now?** API up or down, errors, response time, database size, age of the last backup.
 2. **Are the phones in sync?** For each device: last contact, app version, number and age of unsent changes, last sync failure.
 3. **Did the reminders ring?** For each device and day: scheduled, shown, confirmed, snoozed, missed, and whether the phone allows reminders.
-4. **Are pushes arriving?** Sent, failed and retried.
+4. **Are events moving?** Waiting, retried and set aside, and pushes sent or failed.
 
 **Saved searches**, also in the repository:
 
@@ -52,7 +52,7 @@ An email goes to the maintainer when:
 
 - the API is unreachable or keeps returning errors;
 - no backup has finished in the last 26 hours;
-- push delivery keeps failing;
+- push delivery keeps failing, or an event was set aside;
 - a phone reported reminders that were scheduled and not shown;
 - a phone has not made contact for 3 days.
 
