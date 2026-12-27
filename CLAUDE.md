@@ -33,6 +33,11 @@ Never say that a change works without having seen it work. Follow "Every change 
 
 New behaviour that can fail out of sight, such as sync, reminders and background work, gets logs or diagnostic events in the same change. Never log personal content. See `docs/observability.md`.
 
+## Delivering a change
+
+- Follow `docs/delivery.md`. Code goes through a branch and a pull request, and the maintainer merges it.
+- This repository is public. Never put real names, emails, photos, home data, production logs, keys or account identifiers in code, commits, issues, pull requests or CI output.
+
 ## Context
 
 - Read `docs/initial-decisions.md` for scope, rules and architecture.

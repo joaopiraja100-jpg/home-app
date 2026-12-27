@@ -13,7 +13,7 @@ Do not add tests that call internal functions directly. If a rule has many cases
 
 ## Coverage
 
-- Measured on every push, separately for the API and the app. The report is kept with the run.
+- Measured on every pull request, separately for the API and the app. The report is kept with the run.
 - The build fails when line coverage is below **80%** in either one.
 - The code that decides repeat dates, reminders, permissions between homes, and sync merging needs **90%** line coverage.
 - Generated code and the thin code that calls Android or Google services are left out of the count. Each exclusion is listed in one place with its reason.
@@ -34,7 +34,7 @@ It can:
 
 Google login, photo storage and push delivery are replaced by local stand-ins. The API reaches them through configuration, so it has no special test mode and no login bypass.
 
-Scenarios are kept in the repository and also run on every push. They start small, with the main flow of each feature.
+Scenarios are kept in the repository and also run on every pull request. They start small, with the main flow of each feature.
 
 ## Every change made by Claude
 

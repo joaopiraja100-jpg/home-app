@@ -4,7 +4,7 @@ Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/to-spec`.
 
 ## Context
 
-- Private app for two people sharing one home. It will not be published in a store.
+- Personal app for two people sharing one home. It will not be published in a store.
 - Anyone with the app can register, so data is separated by home from the start, even though only one home is expected in practice. A home never sees another home's data.
 - The name shown on the phone is "Nossa Casa".
 - The oldest supported version is Android 10.
@@ -86,13 +86,14 @@ Letters, films and books, and finances are designed in the prototype but are not
   - completions are separate records, and deletions are soft.
 - **Events:** a small event log in PostgreSQL runs follow-up work on the server, starting with the push to the other phone. See [ADR 0004](adr/0004-events-in-postgres.md).
 - **Reminders:** local alarms on the device, so they work offline. Firebase carries notifications between devices.
-- **Login:** Google account. Anyone with the app can register; there is no list of allowed emails. A second person joins a home through an invite.
+- **Login:** Google account. Anyone with the app can register; there is no list of allowed emails, and attempts are limited. A second person joins a home through an invite.
 - **Hosting:** Google Cloud Run for the API and the Supabase free plan, moving to a paid plan only if needed. The free plan has no automatic backups, so backups are ours.
 - **Backups:** a daily copy of the database in private Google storage, kept for 30 days, and a weekly copy of the photos. Recovery is tested before the app holds real data.
 - **Devices:** signing in on a new phone restores everything the old one had sent. A person can use two devices at once.
 - **Photos:** one per plant or pet, taken offline if needed, reduced on the device and sent later.
 - **Distribution:** Firebase App Distribution, without the Play Store. Check Google's official developer verification rules for Brazil before the first install.
 - **Testing:** through the API's HTTP interface with a real PostgreSQL database, and through the app's screens. Coverage is enforced, and Claude checks each change in a simulation with two phones. See [testing](testing.md).
+- **Delivery:** pull requests with required checks, automatic publishing of the API, and app versions released when the maintainer decides. The repository is public. See [delivery](delivery.md).
 - **Logs and telemetry:** structured logs, traces, diagnostic events and crash reports, without personal content. See [logs and telemetry](observability.md).
 
 ## Build order
