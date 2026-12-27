@@ -1,6 +1,6 @@
 # Testing
 
-How we know a change works. Agreed on 2026-12-27. Nothing here is built yet; the first ticket sets it up and proves that it runs in a Claude Code cloud session.
+How we know a change works. Agreed on 2026-12-27. Nothing here is built yet; the first ticket sets it up.
 
 ## Where tests attach
 
@@ -56,3 +56,18 @@ The simulation does not run Android itself. Two other checks cover that:
 
 - **Android emulator, on GitHub Actions:** installing and opening the app, updating it over an older database, scheduling a reminder and showing it on the lock screen. Claude Code cloud sessions cannot run an emulator at a useful speed.
 - **Real phones, before each version we install:** a reminder with the phone locked and idle, a reminder after a restart, a notification with the app closed, Google login, and taking a photo. This list is done by a person.
+
+## What was tried in a cloud session
+
+On 2026-12-27, a throwaway project showed that a Claude Code cloud session can:
+
+- open a Compose desktop screen without a monitor, click a button, save the change with Room and take a screenshot;
+- measure and enforce line coverage with Kover;
+- run a local PostgreSQL 16 server, already installed there.
+
+Not tried yet: two apps running against the real API, building the Android app, and the emulator on GitHub Actions.
+
+Two settings are needed there:
+
+- the environment must allow `dl.google.com`, which serves the Android libraries;
+- Maven Central refused some downloads for too many requests, so Gradle should look first in Google's mirror, `https://maven-central.storage-download.googleapis.com/maven2/`.
