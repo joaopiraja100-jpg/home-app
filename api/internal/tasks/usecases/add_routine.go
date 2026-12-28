@@ -10,7 +10,7 @@ import (
 
 // AddRoutine changes nothing when the routine exists.
 func AddRoutine(ctx context.Context, repository tasks.Repository, routine tasks.Routine) error {
-	// PostgreSQL, like many databases, cannot keep the character zero in a text.
+	// The character zero is not text: a phone cannot show it, and not every place can keep it.
 	if strings.TrimSpace(routine.Name) == "" || strings.ContainsRune(routine.Name, 0) {
 		return tasks.RoutineNameInvalid
 	}

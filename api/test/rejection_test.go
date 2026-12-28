@@ -39,7 +39,7 @@ func TestChangesThatCanNeverBeApplied(t *testing.T) {
 		{"undoing a completion that does not exist", "/completions/" + newID() + "/undo", undo, "completion_not_found"},
 		{"undoing another home's completion", "/completions/" + theirCompletion + "/undo", undo, "completion_not_found"},
 		{"a routine with a blank name", "/routines", routine(newID(), " \t"), "routine_name_invalid"},
-		{"a name that a database cannot keep", "/routines", routine(newID(), "Fern\x00"), "routine_name_invalid"},
+		{"a name with the character zero", "/routines", routine(newID(), "Fern\x00"), "routine_name_invalid"},
 	} {
 		answer := home.marina.send(request{"POST", test.path, newID(), test.body})
 		if answer.status != http.StatusUnprocessableEntity || !strings.Contains(answer.body, `"`+test.reason+`"`) {
