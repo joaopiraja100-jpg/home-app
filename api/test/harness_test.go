@@ -30,7 +30,7 @@ import (
 
 	"ourhome.app/api/internal/adapters/database"
 	"ourhome.app/api/internal/adapters/httpapi"
-	"ourhome.app/api/internal/changes/postgres"
+	changespostgres "ourhome.app/api/internal/changes/postgres"
 )
 
 const issuer = "https://identity.test"
@@ -110,7 +110,7 @@ func runWithAPI(m *testing.M) (int, error) {
 
 func startAPI(keysURL string, logs io.Writer) (*httptest.Server, error) {
 	handler, err := httpapi.NewHandler(
-		postgres.Homes{Database: pool},
+		changespostgres.Repository{Database: pool},
 		httpapi.Identity{Issuer: issuer, KeysURL: keysURL},
 		slog.New(slog.NewJSONHandler(logs, nil)),
 	)

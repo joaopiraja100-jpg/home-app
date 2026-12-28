@@ -6,7 +6,7 @@ import (
 	"github.com/oapi-codegen/runtime/types"
 
 	"ourhome.app/api/internal/adapters/httpapi/contract"
-	"ourhome.app/api/internal/changes"
+	changesusecases "ourhome.app/api/internal/changes/usecases"
 )
 
 func (server server) GetChanges(
@@ -16,7 +16,7 @@ func (server server) GetChanges(
 	if request.Params.After != nil {
 		cursor = *request.Params.After
 	}
-	changed, err := changes.After(ctx, server.homes, personOf(ctx), request.HomeID, cursor)
+	changed, err := changesusecases.GetChanges(ctx, server.repository, personOf(ctx), request.HomeID, cursor)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (server server) GetChanges(
 		answer.Routines = append(answer.Routines, contract.Routine{
 			ID:        routine.ID,
 			Name:      routine.Name,
-			Category:  contract.Category(routine.Category),
+			Category:  categoriesToContract[routine.Category],
 			Date:      types.Date{Time: routine.Date},
 			CreatedAt: routine.CreatedAt.UTC(),
 		})

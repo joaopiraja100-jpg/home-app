@@ -23,7 +23,7 @@ import (
 
 	"ourhome.app/api/internal/adapters/database"
 	"ourhome.app/api/internal/adapters/httpapi"
-	"ourhome.app/api/internal/changes/postgres"
+	changespostgres "ourhome.app/api/internal/changes/postgres"
 )
 
 func main() {
@@ -60,7 +60,7 @@ func run(ctx context.Context) error {
 	defer logins.server.Close()
 
 	handler, err := httpapi.NewHandler(
-		postgres.Homes{Database: pool},
+		changespostgres.Repository{Database: pool},
 		httpapi.Identity{Issuer: logins.server.URL, KeysURL: logins.server.URL},
 		slog.New(slog.NewJSONHandler(os.Stderr, nil)),
 	)

@@ -50,6 +50,7 @@ api/
 ├── cmd/api/                     # connects everything and starts the server
 ├── cmd/simulation/              # the same API with a new database, a home with two people and a login stand-in
 ├── internal/
+│   ├── homes/                   # who lives in a home
 │   ├── tasks/                   # one folder for each subject, as in the app
 │   │   ├── routine.go, completion.go   # what the subject is
 │   │   ├── rejection.go         # why a change can never be applied
@@ -57,8 +58,9 @@ api/
 │   │   ├── usecases/            # the rules, one function for each action
 │   │   └── postgres/            # implements the interface, with the SQL of the subject (queries/)
 │   ├── changes/                 # who may change a home, each change once, and what changed
-│   │   ├── change.go, changed.go
-│   │   ├── repository.go        # interfaces: every home, and one home while it is being changed
+│   │   ├── change.go            # a change that arrives, and what changed in a home
+│   │   ├── repository.go        # interfaces: Repository, and UnitOfWork, a home while a change is made to it
+│   │   ├── usecases/            # ApplyChange and GetChanges
 │   │   └── postgres/            # implements the interfaces, and opens the transaction
 │   └── adapters/                # what serves every subject
 │       ├── httpapi/             # answers the routes, checks the login, writes the logs
@@ -71,12 +73,16 @@ As in the app, a subject has everything about it in its folder: its `postgres/` 
 
 `changes/` is not a subject. It is what every subject goes through, and the only one of the rules that knows them all. It opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject adds a few lines there.
 
-`changes.Apply` surrounds every use case that changes something, so checking who is asking, and applying each change once, is written in one place. Both happen while the home is held for this change, so nobody can leave it in between. See [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md) and [ADR 0005](adr/0005-rules-apart-from-database-and-http.md).
+`UnitOfWork` is what the work of one change goes through: all of it is kept, or none. It gives the repository of each subject, such as `Tasks()`, so a use case receives only the one it needs and does not know there is a transaction.
+
+`ApplyChange` surrounds every use case that changes something, so checking who is asking, and applying each change once, is written in one place. Both happen while the home is held for this change, so nobody can leave it in between. See [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md) and [ADR 0005](adr/0005-rules-apart-from-database-and-http.md).
 
 ```text
-httpapi -> changes.Apply -> use case -> tasks.Repository <- postgres
-           (rules)          (rules)     (interface)         (adapter)
+httpapi -> ApplyChange -> use case -> tasks.Repository <- postgres
+           (rules)        (rules)     (interface)         (adapter)
 ```
+
+Packages of different subjects have the same name, so the import says whose they are: `tasksusecases`, `changespostgres`. The linter checks it.
 
 A new route starts in `contract/openapi.yaml` and a new query in the `postgres/` folder of its subject, with new tables in `migrations/`. `go generate ./...` then writes the code that nobody edits.
 
@@ -126,7 +132,7 @@ Operations on lists and flows, and Compose, are the exception: there everyone ex
 
 `checkAll` fails when code outside `infrastructure/`, `database/` and what connects the parts imports the database, HTTP or the generated client, when a layer imports one it should not know, when `shared/` imports a subject, and when a use case does not have the shape above. Names and lambdas are checked in review.
 
-`api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when the code that knows HTTP imports a database, or the opposite, and when a name used across lines has one or two letters.
+`api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when the code that knows HTTP imports a database, or the opposite, when a subject imports `changes/`, when a category of the contract is missing in the rules, or the opposite, and when a name used across lines has one or two letters.
 
 ## When to create an interface
 
@@ -143,6 +149,6 @@ The interface:
 
 Do not create one between two modules of ours that have a single implementation, for code without rules, such as screens and what connects the parts, or for basic types such as dates and IDs.
 
-`TaskRepository` in the app, and `changes.Homes` in the API, are the examples to follow.
+`TaskRepository` in the app, and `changes.Repository` in the API, are the examples to follow.
 
 This is easy to change, so it is not an ADR. When a rule gets in the way, change it here in the same pull request.

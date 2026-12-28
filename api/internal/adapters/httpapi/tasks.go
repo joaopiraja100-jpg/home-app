@@ -7,13 +7,30 @@ import (
 
 	"ourhome.app/api/internal/adapters/httpapi/contract"
 	"ourhome.app/api/internal/changes"
+	changesusecases "ourhome.app/api/internal/changes/usecases"
 	"ourhome.app/api/internal/tasks"
-	"ourhome.app/api/internal/tasks/usecases"
+	tasksusecases "ourhome.app/api/internal/tasks/usecases"
 )
 
-func (server server) apply(ctx context.Context, homeID, key uuid.UUID, work func(changes.Home) error) error {
+// A category that exists on only one side fails the linter.
+var (
+	categoriesFromContract = map[contract.Category]tasks.Category{
+		contract.Home:     tasks.CategoryHome,
+		contract.Plants:   tasks.CategoryPlants,
+		contract.Pets:     tasks.CategoryPets,
+		contract.Personal: tasks.CategoryPersonal,
+	}
+	categoriesToContract = map[tasks.Category]contract.Category{
+		tasks.CategoryHome:     contract.Home,
+		tasks.CategoryPlants:   contract.Plants,
+		tasks.CategoryPets:     contract.Pets,
+		tasks.CategoryPersonal: contract.Personal,
+	}
+)
+
+func (server server) apply(ctx context.Context, homeID, key uuid.UUID, work func(changes.UnitOfWork) error) error {
 	change := changes.Change{ID: key, HomeID: homeID, PersonID: personOf(ctx)}
-	applied, err := changes.Apply(ctx, server.homes, change, work)
+	applied, err := changesusecases.ApplyChange(ctx, server.repository, change, work)
 	if err != nil {
 		return err
 	}
@@ -30,12 +47,12 @@ func (server server) AddRoutine(
 	routine := tasks.Routine{
 		ID:        request.Body.ID,
 		Name:      request.Body.Name,
-		Category:  string(request.Body.Category),
+		Category:  categoriesFromContract[request.Body.Category],
 		Date:      request.Body.Date.Time,
 		CreatedAt: request.Body.CreatedAt,
 	}
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home changes.Home) error {
-		return usecases.AddRoutine(ctx, home, routine)
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(unit changes.UnitOfWork) error {
+		return tasksusecases.AddRoutine(ctx, unit.Tasks(), routine)
 	})
 	return contract.AddRoutine204Response{}, err
 }
@@ -50,8 +67,8 @@ func (server server) CompleteTask(
 		CompletedAt: request.Body.CompletedAt,
 		CompletedBy: personOf(ctx),
 	}
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home changes.Home) error {
-		return usecases.CompleteTask(ctx, home, completion)
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(unit changes.UnitOfWork) error {
+		return tasksusecases.CompleteTask(ctx, unit.Tasks(), completion)
 	})
 	return contract.CompleteTask204Response{}, err
 }
@@ -59,8 +76,8 @@ func (server server) CompleteTask(
 func (server server) UndoCompletion(
 	ctx context.Context, request contract.UndoCompletionRequestObject,
 ) (contract.UndoCompletionResponseObject, error) {
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home changes.Home) error {
-		return usecases.UndoCompletion(ctx, home, request.CompletionID, request.Body.UndoneAt)
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(unit changes.UnitOfWork) error {
+		return tasksusecases.UndoCompletion(ctx, unit.Tasks(), request.CompletionID, request.Body.UndoneAt)
 	})
 	return contract.UndoCompletion204Response{}, err
 }
