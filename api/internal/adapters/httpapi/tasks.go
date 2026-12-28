@@ -6,14 +6,14 @@ import (
 	"github.com/google/uuid"
 
 	"ourhome.app/api/internal/adapters/httpapi/contract"
-	"ourhome.app/api/internal/homes"
+	"ourhome.app/api/internal/changes"
 	"ourhome.app/api/internal/tasks"
 	"ourhome.app/api/internal/tasks/usecases"
 )
 
-func (server server) apply(ctx context.Context, homeID, key uuid.UUID, work func(homes.Home) error) error {
-	change := homes.Change{ID: key, HomeID: homeID, PersonID: personOf(ctx)}
-	applied, err := homes.Apply(ctx, server.homes, change, work)
+func (server server) apply(ctx context.Context, homeID, key uuid.UUID, work func(changes.Home) error) error {
+	change := changes.Change{ID: key, HomeID: homeID, PersonID: personOf(ctx)}
+	applied, err := changes.Apply(ctx, server.homes, change, work)
 	if err != nil {
 		return err
 	}
@@ -34,7 +34,7 @@ func (server server) AddRoutine(
 		Date:      request.Body.Date.Time,
 		CreatedAt: request.Body.CreatedAt,
 	}
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home homes.Home) error {
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home changes.Home) error {
 		return usecases.AddRoutine(ctx, home, routine)
 	})
 	return contract.AddRoutine204Response{}, err
@@ -50,7 +50,7 @@ func (server server) CompleteTask(
 		CompletedAt: request.Body.CompletedAt,
 		CompletedBy: personOf(ctx),
 	}
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home homes.Home) error {
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home changes.Home) error {
 		return usecases.CompleteTask(ctx, home, completion)
 	})
 	return contract.CompleteTask204Response{}, err
@@ -59,7 +59,7 @@ func (server server) CompleteTask(
 func (server server) UndoCompletion(
 	ctx context.Context, request contract.UndoCompletionRequestObject,
 ) (contract.UndoCompletionResponseObject, error) {
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home homes.Home) error {
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(home changes.Home) error {
 		return usecases.UndoCompletion(ctx, home, request.CompletionID, request.Body.UndoneAt)
 	})
 	return contract.UndoCompletion204Response{}, err

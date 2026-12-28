@@ -6,7 +6,7 @@ import (
 	"github.com/oapi-codegen/runtime/types"
 
 	"ourhome.app/api/internal/adapters/httpapi/contract"
-	"ourhome.app/api/internal/homes"
+	"ourhome.app/api/internal/changes"
 )
 
 func (server server) GetChanges(
@@ -16,11 +16,11 @@ func (server server) GetChanges(
 	if request.Params.After != nil {
 		cursor = *request.Params.After
 	}
-	changed, err := homes.ChangedAfter(ctx, server.homes, personOf(ctx), request.HomeID, cursor)
+	changed, err := changes.After(ctx, server.homes, personOf(ctx), request.HomeID, cursor)
 	if err != nil {
 		return nil, err
 	}
-	changes := contract.GetChanges200JSONResponse{
+	answer := contract.GetChanges200JSONResponse{
 		People:      []contract.Person{},
 		Routines:    []contract.Routine{},
 		Completions: []contract.Completion{},
@@ -29,10 +29,10 @@ func (server server) GetChanges(
 		More: false,
 	}
 	for _, person := range changed.People {
-		changes.People = append(changes.People, contract.Person{ID: person.ID, Name: person.Name})
+		answer.People = append(answer.People, contract.Person{ID: person.ID, Name: person.Name})
 	}
 	for _, routine := range changed.Routines {
-		changes.Routines = append(changes.Routines, contract.Routine{
+		answer.Routines = append(answer.Routines, contract.Routine{
 			ID:        routine.ID,
 			Name:      routine.Name,
 			Category:  contract.Category(routine.Category),
@@ -52,7 +52,7 @@ func (server server) GetChanges(
 			undoneAt := completion.UndoneAt.UTC()
 			converted.UndoneAt = &undoneAt
 		}
-		changes.Completions = append(changes.Completions, converted)
+		answer.Completions = append(answer.Completions, converted)
 	}
-	return changes, nil
+	return answer, nil
 }

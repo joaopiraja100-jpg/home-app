@@ -25,7 +25,7 @@ import (
 
 	"ourhome.app/api/internal/adapters/database"
 	"ourhome.app/api/internal/adapters/httpapi"
-	"ourhome.app/api/internal/homes/postgres"
+	"ourhome.app/api/internal/changes/postgres"
 )
 
 func main() {

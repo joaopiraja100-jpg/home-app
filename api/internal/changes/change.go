@@ -1,4 +1,4 @@
-package homes
+package changes
 
 import (
 	"context"
@@ -19,12 +19,16 @@ type Change struct {
 
 // Apply does the work of a change once, however many times the change arrives. It says whether this was the time.
 func Apply(ctx context.Context, homes Homes, change Change, work func(Home) error) (bool, error) {
-	if err := allow(ctx, homes, change.PersonID, change.HomeID); err != nil {
-		return false, err
-	}
 	var repeated bool
 	err := homes.Change(ctx, change.HomeID, func(home Home) error {
-		var err error
+		// Checked here because the person may have left while this change waited for another one.
+		member, err := home.HasMember(ctx, change.PersonID)
+		if err != nil {
+			return err
+		}
+		if !member {
+			return ErrNoSuchHome
+		}
 		repeated, err = home.WasApplied(ctx, change.ID)
 		if err != nil || repeated {
 			return err
@@ -35,15 +39,4 @@ func Apply(ctx context.Context, homes Homes, change Change, work func(Home) erro
 		return home.SaveChange(ctx, change)
 	})
 	return err == nil && !repeated, err
-}
-
-func allow(ctx context.Context, homes Homes, personID, homeID uuid.UUID) error {
-	member, err := homes.IsMember(ctx, personID, homeID)
-	if err != nil {
-		return err
-	}
-	if !member {
-		return ErrNoSuchHome
-	}
-	return nil
 }

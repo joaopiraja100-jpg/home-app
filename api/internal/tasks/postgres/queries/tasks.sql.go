@@ -139,7 +139,13 @@ func (q *Queries) RoutinesAfter(ctx context.Context, arg RoutinesAfterParams) ([
 const saveCompletion = `-- name: SaveCompletion :exec
 INSERT INTO completion (home_id, id, routine_id, task_date, completed_at, completed_by, undone_at, version)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-ON CONFLICT (home_id, id) DO UPDATE SET undone_at = excluded.undone_at, version = excluded.version
+ON CONFLICT (home_id, id) DO UPDATE SET
+    routine_id = excluded.routine_id,
+    task_date = excluded.task_date,
+    completed_at = excluded.completed_at,
+    completed_by = excluded.completed_by,
+    undone_at = excluded.undone_at,
+    version = excluded.version
 `
 
 type SaveCompletionParams struct {

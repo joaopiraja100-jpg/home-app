@@ -51,7 +51,7 @@ func (repository Repository) Completion(ctx context.Context, id uuid.UUID) (*tas
 	return found(row, err, toCompletion)
 }
 
-// SaveCompletion adds the completion. If it exists, only the time it was undone changes.
+// SaveCompletion adds the completion, or replaces all of it.
 func (repository Repository) SaveCompletion(ctx context.Context, completion tasks.Completion) error {
 	return repository.queries.SaveCompletion(ctx, queries.SaveCompletionParams{
 		HomeID:      repository.homeID,

@@ -30,7 +30,7 @@ api/
 │   │   ├── repository.go        # interface: what the rules need to keep
 │   │   ├── usecases/            # the rules, one function for each action
 │   │   └── postgres/            # implements the interface, with the SQL of the subject (queries/)
-│   ├── homes/                   # who may see a home, each change once, and what changed
+│   ├── changes/                 # who may change a home, each change once, and what changed
 │   │   ├── change.go, changed.go
 │   │   ├── repository.go        # interfaces: every home, and one home while it is being changed
 │   │   └── postgres/            # implements the interfaces, and opens the transaction
@@ -43,13 +43,13 @@ api/
 
 As in the app, a subject has everything about it in its folder: its `postgres/` is what `data/` is there, and `adapters/database/` is what `database/` is. `migrations/` is shared because tables point to each other and are created in order. `httpapi/` is shared because the contract is one file, and the login and the logs are the same for every route.
 
-Only `homes/` knows the other subjects. It opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject adds a few lines there.
+`changes/` is not a subject. It is what every subject goes through, and the only one of the rules that knows them all. It opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject adds a few lines there.
 
-`homes.Apply` surrounds every use case that changes something, so checking who is asking, and applying each change once, is written in one place. See [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md) and [ADR 0005](adr/0005-rules-apart-from-database-and-http.md).
+`changes.Apply` surrounds every use case that changes something, so checking who is asking, and applying each change once, is written in one place. Both happen while the home is held for this change, so nobody can leave it in between. See [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md) and [ADR 0005](adr/0005-rules-apart-from-database-and-http.md).
 
 ```text
-httpapi -> homes.Apply -> use case -> tasks.Repository <- postgres
-           (rules)        (rules)     (interface)         (adapter)
+httpapi -> changes.Apply -> use case -> tasks.Repository <- postgres
+           (rules)          (rules)     (interface)         (adapter)
 ```
 
 A new route starts in `contract/openapi.yaml` and a new query in the `postgres/` folder of its subject, with new tables in `migrations/`. `go generate ./...` then writes the code that nobody edits.
@@ -106,6 +106,6 @@ The interface:
 
 Do not create one between two modules of ours that have a single implementation, for code without rules, such as screens and what connects the parts, or for basic types such as dates and IDs.
 
-`TaskRepository` in the app, and `Homes` in the API, are the examples to follow.
+`TaskRepository` in the app, and `changes.Homes` in the API, are the examples to follow.
 
 This is easy to change, so it is not an ADR. When a rule gets in the way, change it here in the same pull request.

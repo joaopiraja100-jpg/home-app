@@ -1,5 +1,5 @@
--- name: IsMember :one
-SELECT EXISTS (SELECT FROM member WHERE person_id = @person_id AND home_id = @home_id);
+-- name: HasMember :one
+SELECT EXISTS (SELECT FROM member WHERE home_id = @home_id AND person_id = @person_id);
 
 -- name: NextVersion :one
 UPDATE home SET version = version + 1 WHERE id = @home_id RETURNING version;

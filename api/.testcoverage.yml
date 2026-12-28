@@ -5,7 +5,7 @@ threshold:
   total: 80
 override:
   # Who may see a home, and what makes a change count once.
-  - path: ^internal/homes$
+  - path: ^internal/changes$
     threshold: 90
 exclude:
   paths:

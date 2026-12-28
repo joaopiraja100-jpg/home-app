@@ -44,7 +44,7 @@ linters:
             - github.com/google/uuid
             - github.com/oapi-codegen/runtime
             - ourhome.app/api/internal/adapters/httpapi/contract$
-            - ourhome.app/api/internal/homes$
+            - ourhome.app/api/internal/changes$
             - ourhome.app/api/internal/tasks$
             - ourhome.app/api/internal/tasks/usecases$
           deny:

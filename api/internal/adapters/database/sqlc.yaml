@@ -11,12 +11,12 @@ sql:
         sql_package: pgx/v5
         omit_unused_structs: true
   - schema: migrations
-    queries: ../../homes/postgres/queries
+    queries: ../../changes/postgres/queries
     engine: postgresql
     gen:
       go:
         package: queries
-        out: ../../homes/postgres/queries
+        out: ../../changes/postgres/queries
         sql_package: pgx/v5
         omit_unused_structs: true
 overrides:

@@ -46,6 +46,8 @@ paths:
           $ref: "#/components/responses/NoSuchHome"
         "422":
           $ref: "#/components/responses/Rejected"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /v1/homes/{homeId}/completions:
     parameters:
       - $ref: "#/components/parameters/HomeId"
@@ -118,6 +120,8 @@ paths:
           $ref: "#/components/responses/NotSignedIn"
         "404":
           $ref: "#/components/responses/NoSuchHome"
+        "503":
+          $ref: "#/components/responses/Unavailable"
 components:
   securitySchemes:
     person:
@@ -155,6 +159,8 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Rejection"
+    Unavailable:
+      description: The API cannot check logins right now, so it does not know whether this one is valid. Nothing was changed.
   schemas:
     Rejection:
       type: object

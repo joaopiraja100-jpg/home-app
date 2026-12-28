@@ -30,7 +30,7 @@ import (
 
 	"ourhome.app/api/internal/adapters/database"
 	"ourhome.app/api/internal/adapters/httpapi"
-	"ourhome.app/api/internal/homes/postgres"
+	"ourhome.app/api/internal/changes/postgres"
 )
 
 const issuer = "https://identity.test"
@@ -99,18 +99,25 @@ func runWithAPI(m *testing.M) (int, error) {
 	}
 	identityProvider := httptest.NewServer(http.HandlerFunc(publicKeys))
 	defer identityProvider.Close()
-	handler, err := httpapi.NewHandler(
-		postgres.Homes{Database: pool},
-		httpapi.Identity{Issuer: issuer, KeysURL: identityProvider.URL},
-		slog.New(slog.NewJSONHandler(logs, nil)),
-	)
+	api, err := startAPI(identityProvider.URL, logs)
 	if err != nil {
 		return 0, err
 	}
-	api := httptest.NewServer(handler)
 	defer api.Close()
 	address = api.URL
 	return m.Run(), nil
+}
+
+func startAPI(keysURL string, logs io.Writer) (*httptest.Server, error) {
+	handler, err := httpapi.NewHandler(
+		postgres.Homes{Database: pool},
+		httpapi.Identity{Issuer: issuer, KeysURL: keysURL},
+		slog.New(slog.NewJSONHandler(logs, nil)),
+	)
+	if err != nil {
+		return nil, err
+	}
+	return httptest.NewServer(handler), nil
 }
 
 func publicKeys(response http.ResponseWriter, _ *http.Request) {
@@ -164,7 +171,10 @@ func newHome(t *testing.T) home {
 			}
 		}
 	})
-	return home{id, phone{t, id, marina, login(marina, time.Now().Add(time.Hour))}, phone{t, id, caio, login(caio, time.Now().Add(time.Hour))}}
+	newPhone := func(person string) phone {
+		return phone{t, address, id, person, login(person, time.Now().Add(time.Hour))}
+	}
+	return home{id, newPhone(marina), newPhone(caio)}
 }
 
 func newID() string { return uuid.Must(uuid.NewV7()).String() }
@@ -195,10 +205,11 @@ func signed(claims map[string]any) string {
 }
 
 type phone struct {
-	t      *testing.T
-	home   string
-	person string
-	login  string
+	t       *testing.T
+	address string
+	home    string
+	person  string
+	login   string
 }
 
 type fields = map[string]any
@@ -224,7 +235,7 @@ func (phone phone) send(request request) answer {
 		}
 		content = string(encoded)
 	}
-	sent, err := http.NewRequestWithContext(phone.t.Context(), request.method, address+"/v1/homes/"+phone.home+request.path, strings.NewReader(content))
+	sent, err := http.NewRequestWithContext(phone.t.Context(), request.method, phone.address+"/v1/homes/"+phone.home+request.path, strings.NewReader(content))
 	if err != nil {
 		phone.t.Fatal(err)
 	}
@@ -246,7 +257,7 @@ func (phone phone) send(request request) answer {
 	if err != nil {
 		phone.t.Fatal(err)
 	}
-	if response.StatusCode < 500 {
+	if response.StatusCode != http.StatusInternalServerError {
 		followsContract(phone.t, sent, response, body)
 	}
 	return answer{response.StatusCode, string(body)}
