@@ -2,19 +2,103 @@ package app.ourhome.desktop
 
 import java.nio.file.Path
 import java.util.Locale
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteRecursively
 import kotlin.time.Duration.Companion.minutes
 
-/** Runs every scenario in both languages and saves the screens in the folder given as the only argument. */
-@OptIn(kotlin.io.path.ExperimentalPathApi::class)
+/**
+ * Runs every scenario in both languages. The first argument is the folder for the screens and the logs,
+ * and the second is the program in api/cmd/simulation, already built.
+ */
+@OptIn(ExperimentalPathApi::class)
 fun main(arguments: Array<String>) {
-    val output = Path.of(arguments.single())
+    val (output, server) = arguments.map(Path::of)
     output.deleteRecursively()
     listOf(inEnglish, inPortuguese).forEach { words ->
-        val folder = output.resolve("complete-task-offline").resolve(words.language.toLanguageTag())
+        val language = words.language.toLanguageTag()
+
+        fun folderOf(scenario: String) = output.resolve(scenario).resolve(language).createDirectories()
+
+        val folder = folderOf("complete-task-offline")
         onAPhone(words.language, folder) { completeTaskOffline(words) }
-        println("complete-task-offline, ${words.language.toLanguageTag()}: ok, screens in $folder")
+        println("complete-task-offline, $language: ok, screens in $folder")
+
+        twoPhoneScenarios.forEach { (scenario, actions) ->
+            val result = runWithApi(server, words.language, folderOf(scenario)) { actions(words) }
+            println("$scenario, $language: ok, $result")
+        }
     }
+}
+
+private val twoPhoneScenarios =
+    listOf<Pair<String, SimulatedHome.(Words) -> Unit>>(
+        "seen-by-the-other-phone" to { seenByTheOtherPhone(it) },
+        "both-offline" to { bothOffline(it) },
+    )
+
+private fun SimulatedHome.seenByTheOtherPhone(words: Words) {
+    marina.sees(words.nothingToday)
+    caio.sees(words.nothingToday)
+    marina.addRoutine(words, words.fern)
+    nextSync()
+    caio.sees(words.fern)
+    screenshot("routine-on-both")
+
+    wait(3.minutes)
+    marina.tapControl(words.complete + words.fern)
+    marina.sees(words.doneAt0815)
+    nextSync()
+    caio.sees(words.doneByMarina)
+    screenshot("done-by-marina")
+
+    caio.tapControl(words.undo + words.fern)
+    caio.doesNotSee(words.allDone)
+    nextSync()
+    marina.doesNotSee(words.allDone)
+    screenshot("undone-by-caio")
+}
+
+/** Marina's completion arrives first, but Caio's was made first, so it is the one that counts. */
+private fun SimulatedHome.bothOffline(words: Words) {
+    marina.addRoutine(words, words.fern)
+    nextSync()
+    caio.sees(words.fern)
+
+    marina.loseConnection()
+    caio.loseConnection()
+    wait(1.minutes)
+    caio.tapControl(words.complete + words.fern)
+    caio.addRoutine(words, words.recycling)
+    wait(2.minutes)
+    marina.tapControl(words.complete + words.fern)
+    marina.sees(words.doneAt0815)
+    screenshot("both-offline")
+
+    marina.closeApp()
+    marina.recoverConnection()
+    marina.openApp()
+    nextSync()
+    marina.sees(words.doneAt0815)
+    screenshot("marina-is-back")
+
+    caio.recoverConnection()
+    nextSync()
+    marina.sees(words.doneByCaio)
+    marina.sees(words.recycling)
+    caio.sees(words.recycling)
+    caio.sees(words.doneByYouFirst)
+    screenshot("both-are-back")
+}
+
+private fun SimulatedPhone.addRoutine(
+    words: Words,
+    name: String,
+) {
+    tap(words.add)
+    type(name)
+    tap(words.save)
+    sees(name)
 }
 
 private fun SimulatedPhone.completeTaskOffline(words: Words) {
@@ -70,6 +154,9 @@ private class Words(
     val complete: String,
     val undo: String,
     val doneAt0815: String,
+    val doneByMarina: String,
+    val doneByCaio: String,
+    val doneByYouFirst: String,
     val allDone: String,
 )
 
@@ -86,6 +173,9 @@ private val inEnglish =
         complete = "Complete: ",
         undo = "Undo: ",
         doneAt0815 = "Done by you, 08:15",
+        doneByMarina = "Done by Marina, 08:15",
+        doneByCaio = "Done by Caio, 08:13",
+        doneByYouFirst = "Done by you, 08:13",
         allDone = "All done for today",
     )
 
@@ -102,5 +192,8 @@ private val inPortuguese =
         complete = "Concluir: ",
         undo = "Desfazer: ",
         doneAt0815 = "Feito por você, 08:15",
+        doneByMarina = "Feito por Marina, 08:15",
+        doneByCaio = "Feito por Caio, 08:13",
+        doneByYouFirst = "Feito por você, 08:13",
         allDone = "Tudo feito por hoje",
     )

@@ -1,7 +1,7 @@
 package app.ourhome.tasks.data
 
+import androidx.room.Embedded
 import androidx.room.Entity
-import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import app.ourhome.tasks.Category
@@ -17,15 +17,19 @@ data class RoutineEntity(
     val createdAt: Instant,
 )
 
-@Entity(
-    tableName = "completion",
-    foreignKeys = [ForeignKey(RoutineEntity::class, parentColumns = ["id"], childColumns = ["routineId"])],
-    indices = [Index("routineId", "taskDate")],
-)
+/** It has no foreign key, because the API can send a completion before its routine. */
+@Entity(tableName = "completion", indices = [Index("routineId", "taskDate")])
 data class CompletionEntity(
     @PrimaryKey val id: String,
     val routineId: String,
     val taskDate: LocalDate,
     val markedAt: Instant,
+    val completedBy: String?,
     val undoneAt: Instant?,
+)
+
+/** A completion as the screens read it, with the name of who made it. */
+data class NamedCompletion(
+    @Embedded val completion: CompletionEntity,
+    val completedByName: String?,
 )

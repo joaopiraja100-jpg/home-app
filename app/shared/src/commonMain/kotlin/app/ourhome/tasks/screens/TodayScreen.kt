@@ -39,6 +39,7 @@ import app.ourhome.design.minTouch
 import app.ourhome.resources.Res
 import app.ourhome.resources.months
 import app.ourhome.resources.task_complete
+import app.ourhome.resources.task_done_by
 import app.ourhome.resources.task_done_by_you
 import app.ourhome.resources.task_once
 import app.ourhome.resources.task_undo
@@ -149,8 +150,7 @@ private fun TaskRow(
                 style = HomeType.rowTitle,
             )
             Text(
-                task.completedAt?.let { stringResource(Res.string.task_done_by_you, clockText(it)) }
-                    ?: stringResource(Res.string.task_once),
+                detailText(task),
                 color = HomeColors.secondaryText,
                 style = HomeType.rowDetail,
             )
@@ -161,6 +161,13 @@ private fun TaskRow(
             onClick = onToggle,
         )
     }
+}
+
+@Composable
+private fun detailText(task: Task): String {
+    val time = clockText(task.completedAt ?: return stringResource(Res.string.task_once))
+    return task.completedByOther?.let { stringResource(Res.string.task_done_by, it, time) }
+        ?: stringResource(Res.string.task_done_by_you, time)
 }
 
 @Composable

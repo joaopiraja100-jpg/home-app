@@ -3,20 +3,20 @@ package app.ourhome.tasks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
-/** Where the routines and completions of the home are kept. */
+/** Where the routines and completions of the home are kept. What is changed here also reaches the other phone. */
 interface TaskRepository {
     /** The day's routines, oldest first, with their completions. Emits again when any of them changes. */
     fun routinesOn(date: LocalDate): Flow<Map<Routine, List<Completion>>>
 
-    suspend fun add(routine: Routine)
+    suspend fun add(change: RoutineAdded)
 
     /**
-     * Gives the task's completions to [change] and saves the ones it returns.
+     * Gives the task's completions to [decide] and makes the changes it returns.
      * Nothing else changes them in between.
      */
-    suspend fun changeCompletions(
+    suspend fun changeTask(
         routineId: String,
         date: LocalDate,
-        change: (List<Completion>) -> List<Completion>,
+        decide: (List<Completion>) -> List<TaskChange>,
     )
 }

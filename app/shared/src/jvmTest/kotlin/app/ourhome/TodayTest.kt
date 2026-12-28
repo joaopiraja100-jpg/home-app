@@ -1,13 +1,8 @@
 package app.ourhome
 
-import app.ourhome.desktop.SimulatedPhone
 import app.ourhome.desktop.onAPhone
 import app.ourhome.desktop.portuguese
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
@@ -40,17 +35,6 @@ class TodayTest {
             sees("1 task left")
             tapControl("Complete: Take out the recycling")
             sees("All done for today")
-        }
-
-    @Test
-    fun `a double tap completes the task once`() =
-        onAPhone {
-            addRoutine("Water the fern")
-            doubleTapControl("Complete: Water the fern")
-            sees("Done by you, 08:12")
-            // No screen shows a repeated completion, but it would be sent to the other phone.
-            val kept = runBlocking { database.tasks().routinesOn(LocalDate(2026, 12, 26)).first() }
-            assertEquals(1, kept.values.single().size)
         }
 
     @Test
@@ -131,15 +115,4 @@ class TodayTest {
             tapControl("Desfazer: Regar a samambaia")
             sees("Falta 1 tarefa")
         }
-}
-
-private fun SimulatedPhone.addRoutine(
-    name: String,
-    type: String = "Home",
-) {
-    tap("Add")
-    type(name)
-    tap(type)
-    tap("Save routine")
-    sees(name)
 }

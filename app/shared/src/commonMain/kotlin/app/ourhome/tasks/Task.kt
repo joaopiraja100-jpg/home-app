@@ -11,4 +11,6 @@ data class Task(
     val category: Category,
     /** When it was completed, or null while it is still to be done. */
     val completedAt: LocalTime?,
+    /** The name of the other person, when they were the one who completed it. */
+    val completedByOther: String?,
 )

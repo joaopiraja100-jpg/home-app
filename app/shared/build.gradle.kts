@@ -1,10 +1,12 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.openapi)
     alias(libs.plugins.kover)
 }
 
@@ -21,6 +23,9 @@ kotlin {
     jvm()
 
     sourceSets {
+        commonMain {
+            kotlin.srcDir(tasks.openApiGenerate.map { it.outputDir.dir("src/app") })
+        }
         commonMain.dependencies {
             api(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -33,6 +38,11 @@ kotlin {
             implementation(libs.sqlite.bundled)
             implementation(libs.coroutines.core)
             api(libs.datetime)
+            implementation(libs.serialization.json)
+            api(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.json)
+            implementation(libs.ktor.client.okhttp)
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))
@@ -50,6 +60,17 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+openApiGenerate {
+    generatorName = "kotlin"
+    library = "multiplatform"
+    inputSpec = file("../../contract/openapi.yaml")
+    outputDir = layout.buildDirectory.dir("generated/contract")
+    packageName = "app.ourhome.contract"
+    configOptions = mapOf("dateLibrary" to "kotlinx-datetime", "sourceFolder" to "src")
+    typeMappings = mapOf("DateTime" to "Instant")
+    importMappings = mapOf("Instant" to "kotlin.time.Instant")
+}
+
 compose.resources {
     packageOfResClass = "app.ourhome.resources"
 }
@@ -60,8 +81,21 @@ kover {
             // Written by the Room and Compose compilers.
             classes("*_Impl*", "*DatabaseConstructor", "*ComposableSingletons*")
             packages("app.ourhome.resources")
+            // Generated from the contract.
+            packages("app.ourhome.contract")
         }
         verify.rule("Lines covered in the app") { minBound(80) }
+        // Its own report, only to ask more of what sends, receives and merges the changes. See docs/testing.md.
+        variant("jvm") {
+            filters {
+                includes {
+                    packages("app.ourhome.changes")
+                    classes("app.ourhome.tasks.CompletionKt", "app.ourhome.tasks.data.TaskTablesKt")
+                }
+                excludes.classes("*_Impl*")
+            }
+            verify.rule("Lines covered in the sync") { minBound(90) }
+        }
     }
 }
 

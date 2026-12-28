@@ -2,6 +2,7 @@ package app.ourhome.tasks.usecases
 
 import app.ourhome.tasks.Category
 import app.ourhome.tasks.Routine
+import app.ourhome.tasks.RoutineAdded
 import app.ourhome.tasks.TaskRepository
 import app.ourhome.tasks.newId
 import kotlin.time.Clock
@@ -17,6 +18,6 @@ class AddRoutine(
         category: Category,
     ) {
         val now = clock.now()
-        repository.add(Routine(newId(now), name, category, date = getToday(), createdAt = now))
+        repository.add(RoutineAdded(newId(now), Routine(newId(now), name, category, date = getToday(), createdAt = now)))
     }
 }

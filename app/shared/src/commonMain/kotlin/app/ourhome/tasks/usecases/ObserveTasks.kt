@@ -1,5 +1,6 @@
 package app.ourhome.tasks.usecases
 
+import app.ourhome.homes.Person
 import app.ourhome.tasks.Task
 import app.ourhome.tasks.TaskRepository
 import app.ourhome.tasks.theOneThatCounts
@@ -12,21 +13,19 @@ import kotlinx.datetime.toLocalDateTime
 class ObserveTasks(
     private val repository: TaskRepository,
     private val timeZone: TimeZone,
+    private val me: Person?,
 ) {
     operator fun invoke(date: LocalDate): Flow<List<Task>> =
         repository.routinesOn(date).map { routines ->
             routines.map { (routine, completions) ->
+                val completion = completions.theOneThatCounts()
                 Task(
                     routineId = routine.id,
                     date = date,
                     name = routine.name,
                     category = routine.category,
-                    completedAt =
-                        completions
-                            .theOneThatCounts()
-                            ?.markedAt
-                            ?.toLocalDateTime(timeZone)
-                            ?.time,
+                    completedAt = completion?.markedAt?.toLocalDateTime(timeZone)?.time,
+                    completedByOther = completion?.completedBy?.takeIf { it.id != me?.id }?.name,
                 )
             }
         }

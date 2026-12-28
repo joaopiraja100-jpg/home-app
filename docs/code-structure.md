@@ -6,16 +6,36 @@ Where code goes. The words module, interface and seam follow the `codebase-desig
 
 ```text
 app/shared/src/commonMain/kotlin/app/ourhome/
-├── App.kt, AppDependencies.kt   # connects everything and defines the navigation
+├── App.kt                       # defines the navigation, and syncs while the app is open
+├── AppDependencies.kt           # connects everything
 ├── tasks/                       # one folder for each subject; next: shopping, plants, pets
 │   ├── Routine.kt, Completion.kt, Task.kt   # what the subject is, in the words of the glossary
+│   ├── TaskChange.kt            # what a person can do to it, each with its key
 │   ├── TaskRepository.kt        # interface: what the rules need to keep
 │   ├── usecases/                # the rules, one class for each action
 │   ├── screens/                 # screens, their ViewModels and the parts only they use
 │   └── data/                    # RoomTaskRepository, tables and queries
+├── homes/                       # who lives in the home
+├── changes/                     # sends what was done on this phone and receives what changed in the home
+│   ├── Synchroniser.kt, SyncWhileOpen.kt    # the order in which it happens, and when
+│   ├── HomeApi.kt, PhoneCopy.kt # interfaces: the home as both phones share it, and as this phone keeps it
+│   ├── data/                    # RoomPhoneCopy and the queue
+│   └── network/                 # KtorHomeApi, with the client generated from the contract
 ├── database/                    # the phone's database, made of the tables of every subject
 └── design/                      # colours, fonts and controls that any subject can use
 ```
+
+`changes/` is not a subject. It is what every subject goes through, as in the API. `RoomPhoneCopy` is the only code that writes the tables: it puts each change in the queue and applies it in one transaction, so nothing can change on the phone without being sent. A new subject adds its tables and its changes there.
+
+```text
+use case -> TaskRepository <- RoomTaskRepository -> RoomPhoneCopy.make   (queue and tables, together)
+Synchroniser -> PhoneCopy <- RoomPhoneCopy
+             -> HomeApi   <- KtorHomeApi -> the API
+```
+
+Everything the phone gives to the app, such as the clock, the connection and the log, is in `Surroundings`. The simulation controls all of it. `Session` is who signed in, and is empty until sign-in exists.
+
+The client is generated from `contract/openapi.yaml` during the build, in `build/`, so it is never committed or edited.
 
 ## The API
 
@@ -59,8 +79,8 @@ A new route starts in `contract/openapi.yaml` and a new query in the `postgres/`
 These are written with the app's names and apply to the API too, except where they say so.
 
 - **Code is grouped by subject, not by technical layer.** A change to shopping should stay inside `shopping/`. A new subject is a new folder with the same shape.
-- **A subject is used through its use cases and its own types.** Only `database/` and `App.kt` use what is in `data/`. Screens never do, and neither do other subjects.
-- **Dependencies point to the rules.** Screens know the use cases and `design/`. Use cases know the repository interface. `data/` knows the interface too, and implements it. `App.kt` connects them. `design/` knows no subject.
+- **A subject is used through its use cases and its own types.** Only `database/`, `changes/data/` and `AppDependencies.kt` use what is in `data/`. Screens never do, and neither do other subjects.
+- **Dependencies point to the rules.** Screens know the use cases and `design/`. Use cases know the repository interface. `data/` knows the interface too, and implements it. `AppDependencies.kt` connects them. `design/` knows no subject.
 - **Something moves to `design/` when a second subject needs it,** not before.
 
 ```text
@@ -87,7 +107,7 @@ Write names in full: `repository`, not `repo`; `completion`, not `c`. This appli
 
 ## What is checked
 
-`checkAll` fails when code outside `data/`, `database/` and what connects the parts imports the database, and when a use case does not have the shape above. Names are checked in review.
+`checkAll` fails when code outside `data/`, `network/`, `database/` and what connects the parts imports the database, HTTP or the generated client, and when a use case does not have the shape above. Names are checked in review.
 
 `api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when the code that knows HTTP imports a database, or the opposite, and when a name used across lines has one or two letters.
 

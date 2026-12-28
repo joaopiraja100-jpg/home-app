@@ -11,10 +11,11 @@ It must answer three questions: did the reminder ring, did the change reach the 
 | API | One structured log line per request: route, status, duration, device ID, home ID and trace ID. Errors with their cause. | Google Cloud Logging |
 | API | Traces of requests and database queries, through OpenTelemetry | Google Cloud Trace |
 | API | Request count, errors and duration; changes applied, repeated and rejected; push failures; backup result and age | Google Cloud Monitoring |
-| App | Diagnostic events: sync started, finished or failed; number and age of unsent changes; reminder scheduled, shown, confirmed, snoozed or missed; notification permission; app version and Android version | The app's own log, then our API, then Cloud Logging |
+| App | Diagnostic events: change made, sent, rejected or received; sync failed, with the number and age of the unsent changes, and restored; reminder scheduled, shown, confirmed, snoozed or missed; notification permission; app version and Android version | The app's own log, then our API, then Cloud Logging |
 | App | Crashes and freezes | Firebase Crashlytics |
 
-- Every change keeps its ID from the phone to the database, so one change can be followed from end to end.
+- Every change keeps its ID from the phone to the database, so one change can be followed from end to end. The log of the phone where it was made also has the ID of the routine or completion, which is what the other phone logs when it arrives.
+- The phone tries to sync every few seconds, so it logs the first failure and not the ones after it, until the reason changes.
 - Diagnostic events are saved on the phone and sent when there is a connection. They never delay or block a person's changes. The phone keeps at most 7 days or 5 MB, whichever comes first.
 - The server keeps logs for 30 days.
 

@@ -37,8 +37,8 @@ jobs:
           cat changed.txt
           changed() { if grep -qE "$1" changed.txt; then echo true; else echo false; fi; }
           {
-            echo "app=$(changed '^(app/|\.github/workflows/)')"
-            echo "emulator=$(changed '^(app/android/|app/gradle|app/[^/]*\.kts$|app/shared/build\.gradle\.kts$|app/shared/schemas/|app/shared/src/androidMain/|app/shared/src/commonMain/kotlin/app/ourhome/(database|[a-z]+/data)/|\.github/workflows/)')"
+            echo "app=$(changed '^(app/|api/|contract/|\.github/workflows/)')"
+            echo "emulator=$(changed '^(app/android/|app/gradle|app/[^/]*\.kts$|app/shared/build\.gradle\.kts$|app/shared/schemas/|app/shared/src/androidMain/|app/shared/src/commonMain/kotlin/app/ourhome/(database|[a-z]+/(data|network))/|\.github/workflows/)')"
             echo "api=$(changed '^(api/|contract/|\.github/workflows/)')"
           } >> "$GITHUB_OUTPUT"
 
@@ -48,6 +48,16 @@ jobs:
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # The simulation runs the real API.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,9 +67,13 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
       - run: ./gradlew checkAll --continue
         working-directory: app
-      - name: Keep the screens of the simulation
+      - name: Keep the screens and the logs of the simulation
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
