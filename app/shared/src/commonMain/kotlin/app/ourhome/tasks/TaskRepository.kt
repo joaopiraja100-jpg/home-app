@@ -10,6 +10,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class TaskRepository(
@@ -35,26 +37,19 @@ class TaskRepository(
     suspend fun addRoutineForToday(
         name: String,
         category: Category,
-    ) = dao.insert(
-        RoutineEntity(
-            id = Uuid.random().toString(),
-            name = name,
-            category = category,
-            date = today(),
-            createdAt = clock.now(),
-        ),
-    )
+    ) {
+        val now = clock.now()
+        dao.insert(RoutineEntity(newId(now), name, category, date = today(), createdAt = now))
+    }
 
-    suspend fun complete(task: Task) =
-        dao.complete(
-            CompletionEntity(
-                id = Uuid.random().toString(),
-                routineId = task.routineId,
-                taskDate = task.date,
-                markedAt = clock.now(),
-                undoneAt = null,
-            ),
-        )
+    suspend fun complete(task: Task) {
+        val now = clock.now()
+        dao.complete(CompletionEntity(newId(now), task.routineId, task.date, markedAt = now, undoneAt = null))
+    }
 
     suspend fun undoCompletion(task: Task) = dao.undoCompletion(task.routineId, task.date, clock.now())
+
+    /** UUID version 7: starts with the time, so new records stay together in the database's indexes. */
+    @OptIn(ExperimentalUuidApi::class)
+    private fun newId(at: Instant): String = Uuid.generateV7NonMonotonicAt(at).toString()
 }

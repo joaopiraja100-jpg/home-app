@@ -78,6 +78,7 @@ Letters, films and books, and finances are designed in the prototype but are not
 - **API:** our own, in Go, with an OpenAPI contract. The app never reads or writes data in Supabase directly. See [ADR 0001](adr/0001-own-api-with-supabase-as-infrastructure.md).
 - **Supabase:** infrastructure only (PostgreSQL, authentication and photo storage), with our own backups.
 - **Offline first:** every action is written to the device and added to an outbox.
+- **Record IDs:** UUID version 7, created on the phone, so a record has its final ID while offline. PostgreSQL stores them in `uuid` columns. The time inside an ID comes from a phone whose clock may be wrong, so nothing is ordered or decided by it.
 - **Our own sync:**
   - operations carry a unique ID, so retries do not create duplicates;
   - each batch is applied in one transaction;
