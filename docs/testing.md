@@ -85,6 +85,8 @@ On 2026-12-27, a throwaway project showed that a Claude Code cloud session can:
 
 On 2026-12-28, the first ticket showed that a cloud session can also build the Android app and run Android Lint.
 
+On the same day, an Android 14 emulator on GitHub Actions installed the app, opened it, completed a task and kept it after Android recreated the screen. The job takes about five minutes.
+
 Not tried yet: two apps running against the real API.
 
 A cloud session starts without the Android SDK. `sdkmanager` does not work there, because it needs a host that is blocked. Download the command-line packages from `dl.google.com` and set `sdk.dir` in `app/local.properties`; Gradle then installs the platform by itself.
