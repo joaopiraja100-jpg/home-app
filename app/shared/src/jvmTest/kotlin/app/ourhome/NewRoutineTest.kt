@@ -16,7 +16,7 @@ class NewRoutineTest {
             type("Water the fern")
             doesNotSee("Give the routine a name.")
             tap("Save routine")
-            sees("1 thing left")
+            sees("1 task left")
         }
 
     @Test

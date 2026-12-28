@@ -13,7 +13,7 @@ Summary of the planning done on 2026-12-26 and 2026-12-27. Input for `/to-spec`.
 
 ## First version
 
-- **Today:** the day's tasks in time order, with an icon and colour per category (home, plants, pets, personal).
+- **Today:** the day's tasks in time order, the person's private ones first, with an icon and colour per category (home, plants, pets, personal).
 - **Routines:** list and calendar views, with a category filter.
 - **Shopping:** one shared list, with categories and "buy again".
 - **Plants:** a profile with photo, species, location, light, watering interval and whether the plant is toxic to pets.
@@ -39,6 +39,10 @@ Letters, films and books, and finances are designed in the prototype but are not
 
 - A task belongs to anyone by default. Whoever completes it is recorded, and either person can undo it.
 - A routine can have an owner. Its reminder goes only to that person, but either person can complete it, unless it repeats the reminder until confirmed.
+- A routine is for the home or private. Private is chosen when it is created, by the person who registers it, and belongs to that person.
+  - The other person never sees it: not in Today, the list, the calendar or the history, and it raises nothing on their phone. The API does not send it to them.
+  - It can become a routine for the home later. The opposite is not possible, because the other person has already seen it.
+  - Whoever runs the database can still read it. Private means between the two phones.
 - A pet routine can be about one pet or all of them. Archiving a pet stops only the routines about that pet.
 - A weekly routine can fall on several weekdays.
 - Something done several times a day is registered as separate routines, such as "morning food" and "evening food".

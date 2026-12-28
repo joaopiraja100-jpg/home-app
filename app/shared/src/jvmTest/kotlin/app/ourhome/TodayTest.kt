@@ -25,9 +25,9 @@ class TodayTest {
         onAPhone {
             addRoutine("Water the fern", type = "Plants")
             sees("Water the fern")
-            sees("1 thing left")
+            sees("1 task left")
             addRoutine("Take out the recycling")
-            sees("2 things left")
+            sees("2 tasks left")
         }
 
     @Test
@@ -37,7 +37,7 @@ class TodayTest {
             addRoutine("Take out the recycling")
             tapControl("Complete: Water the fern")
             sees("Done by you, 08:12")
-            sees("1 thing left")
+            sees("1 task left")
             tapControl("Complete: Take out the recycling")
             sees("All done for today")
         }
@@ -59,7 +59,7 @@ class TodayTest {
             addRoutine("Water the fern")
             tapControl("Complete: Water the fern")
             tapControl("Undo: Water the fern")
-            sees("1 thing left")
+            sees("1 task left")
             doesNotSee("Done by you, 08:12")
             wait(2.hours)
             tapControl("Complete: Water the fern")
@@ -78,7 +78,7 @@ class TodayTest {
             sees("Water the fern")
             sees("Done by you, 08:12")
             sees("Take out the recycling")
-            sees("1 thing left")
+            sees("1 task left")
         }
 
     @Test
@@ -123,13 +123,13 @@ class TodayTest {
             type("Regar a samambaia")
             tap("Plantas")
             tap("Salvar rotina")
-            sees("Falta 1 coisa")
+            sees("Falta 1 tarefa")
             sees("Uma vez")
             tapControl("Concluir: Regar a samambaia")
             sees("Feito por você, 08:12")
             sees("Tudo feito por hoje")
             tapControl("Desfazer: Regar a samambaia")
-            sees("Falta 1 coisa")
+            sees("Falta 1 tarefa")
         }
 }
 

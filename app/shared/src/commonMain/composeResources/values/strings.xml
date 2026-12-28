@@ -5,8 +5,8 @@
     <string name="today_empty">Nothing for today</string>
     <string name="today_all_done">All done for today</string>
     <plurals name="today_left">
-        <item quantity="one">%1$d thing left</item>
-        <item quantity="other">%1$d things left</item>
+        <item quantity="one">%1$d task left</item>
+        <item quantity="other">%1$d tasks left</item>
     </plurals>
     <string name="today_add">Add</string>
     <string name="today_window">Window at sunset</string>

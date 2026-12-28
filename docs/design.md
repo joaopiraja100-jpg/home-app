@@ -50,6 +50,21 @@ The first version ships four tabs. Us appears when letters or films and books ar
 
 The calendar is a view inside Routines, not a tab. Settings open from a button at the top of Home. Sign-in and invite screens have no tab bar.
 
+## Private tasks
+
+Agreed on 2026-12-28, after the prototype, which does not show them.
+
+Today has two sections, always in this order: **Minhas tarefas** and **Tarefas da casa** (My tasks, Tasks for the home). Both titles are small, bold and in the secondary text colour, below the title that counts what is left. Each section is in time order. Without private tasks that day, there are no section titles.
+
+When creating a routine, "É da casa ou sua?" comes right after the name:
+
+| Choice | What changes |
+|---|---|
+| **Da casa** (already chosen) | "Quem faz?" is asked, as in the prototype |
+| **Minha** | "Quem faz?" is not asked, the category starts as Pessoal and can be changed, and the form says "Marina não vai ver esta rotina.", with the other person's name |
+
+The title that counts what is left says "Faltam 5 tarefas". The prototype still says "coisas".
+
 ## Interaction
 
 - Touch targets are at least 44 units on each side.
