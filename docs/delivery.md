@@ -1,6 +1,6 @@
 # Delivery
 
-How a change gets from an idea to the phones. Agreed on 2026-12-27. Nothing here is built yet; the tickets set it up.
+How a change gets from an idea to the phones. Agreed on 2026-12-27. The checks of the app run in `.github/workflows/ci.yml`; the rest arrives with its tickets.
 
 ## From an idea to the phones
 
@@ -29,7 +29,8 @@ An urgent fix follows the same steps. It starts with a test or scenario that fai
 | Sonar | duplication, complexity and coverage of new code |
 
 - The Android emulator runs when Android code, reminders, notifications or the local database change, and before each release.
-- One command runs the same linters, tests and coverage check locally, so problems are found before pushing.
+- `cd app && ./gradlew checkAll` runs the same linters, tests, coverage check and simulation locally, so problems are found before pushing.
+- The job named `CI` passes only when every other job passed or was not needed. It is the one check that `main` requires.
 - Changes to documentation alone skip the build and the simulation.
 - Sonar starts as information only. It becomes a required check once its rules are adjusted and false alarms are rare.
 - A rule is turned off only in the shared configuration or next to the code, with the reason.

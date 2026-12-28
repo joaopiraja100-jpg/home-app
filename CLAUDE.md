@@ -31,6 +31,8 @@ The prototype linked in `docs/design.md` is the reference for the Portuguese tex
 
 Never say that a change works without having seen it work. Follow "Every change made by Claude" in `docs/testing.md`: tests, coverage, simulation, screenshots and logs, then a report of what was and was not checked.
 
+Run `cd app && ./gradlew checkAll` before opening a pull request. The screenshots of the simulation are in `app/desktop/build/simulation`.
+
 New behaviour that can fail out of sight, such as sync, reminders and background work, gets logs or diagnostic events in the same change. Never log personal content. See `docs/observability.md`.
 
 ## Delivering a change
@@ -42,8 +44,20 @@ New behaviour that can fail out of sight, such as sync, reminders and background
 
 - Read `docs/initial-decisions.md` for scope, rules and architecture.
 - Read `docs/design.md` before building any screen.
+- Read `docs/code-structure.md` before adding a file or a folder.
 
 ## Agent skills
+
+### Which skill to use
+
+| When | Skill |
+|---|---|
+| Building a ticket | `implement`, with `tdd` |
+| Deciding folders, modules or what a module offers to the others | `codebase-design`, before writing the code |
+| A term is new or unclear, or a decision is hard to reverse | `domain-modeling`, updating `GLOSSARY.md` or `docs/adr/` |
+| A bug whose cause is not obvious | `diagnosing-bugs` |
+| Before asking for the maintainer's review | `code-review`, then `pr` |
+| After several tickets, or when changes start to feel scattered | suggest `improve-codebase-architecture` to the maintainer |
 
 ### Issue tracker
 

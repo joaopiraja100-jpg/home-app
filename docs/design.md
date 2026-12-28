@@ -18,6 +18,9 @@ The approved direction is an illustrated window with the home's pets and plants.
 | Accent button | `#FFE2B4` |
 | Window sill and shelves | `#F6C98B` |
 | Neutral chip | `#E3ECEA` |
+| Outline of fields and empty controls | `#7C9694` |
+| Completed task | `#2B7A4B` |
+| Error text | `#B3361E` |
 
 ## Categories
 
@@ -46,6 +49,25 @@ Five tabs, in this order:
 The first version ships four tabs. Us appears when letters or films and books are built, and finances join the Home shelf later.
 
 The calendar is a view inside Routines, not a tab. Settings open from a button at the top of Home. Sign-in and invite screens have no tab bar.
+
+## Private tasks
+
+Agreed on 2026-12-28 and added to the prototype on the same day.
+
+Today has two sections, always in this order: **Minhas tarefas** and **Tarefas da casa** (My tasks, Tasks for the home). Both titles are small, bold and in the secondary text colour, below the title that counts what is left. Each section is in time order. Without private tasks that day, there are no section titles.
+
+When creating a routine, "É da casa ou sua?" comes right after the name:
+
+| Choice | What changes |
+|---|---|
+| **Da casa** (already chosen) | "Quem faz?" is asked |
+| **Minha** | "Quem faz?" is not asked, the category starts as Pessoal and can be changed, and the form says "Marina não vai ver esta rotina.", with the other person's name |
+
+When editing a private routine, the question appears again so that it can become one for the home. Choosing "Da casa" then says "Marina vai ver esta rotina e o histórico dela.". A routine for the home does not show the question when edited.
+
+Bills are always for the home, so "Contas" is not among the categories of a private routine: paying one creates an expense that both people see.
+
+The title that counts what is left says "Faltam 5 tarefas".
 
 ## Interaction
 

@@ -7,7 +7,7 @@ A private app that two people use to run the home they share: tasks, shopping, p
 ### Routines and tasks
 
 **Routine** (pt-BR: rotina):
-Something the home needs done, as registered by a person, with its schedule. It may repeat or happen only once.
+Something that needs doing, as registered by a person, with its schedule. It is for the home, unless it is private. It may repeat or happen only once.
 _Avoid_: Recurring task, chore, habit
 
 **Task** (pt-BR: tarefa):
@@ -25,6 +25,10 @@ _Avoid_: Cancelled, postponed
 **Owner** (pt-BR: responsável):
 The one person a routine belongs to. A routine without an owner belongs to anyone in the home.
 _Avoid_: Assignee, user
+
+**Private** (pt-BR: privada):
+Said of a routine, and of its tasks, that only the person who registered it can see. Different from having an owner, which both people can see, and from the category "personal", which is only an icon and a colour.
+_Avoid_: Hidden, secret, personal
 
 **Reminder** (pt-BR: lembrete):
 An alert on a person's phone about a task.
