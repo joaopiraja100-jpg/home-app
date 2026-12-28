@@ -41,6 +41,7 @@ tasks.register("checkAll") {
         ":desktop:detekt",
         ":shared:checkStrings",
         ":shared:checkUseCases",
+        ":shared:checkLayers",
         ":shared:jvmTest",
         ":shared:koverVerify",
         ":shared:koverVerifyJvm",

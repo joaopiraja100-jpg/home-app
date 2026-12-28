@@ -1,10 +1,11 @@
 package app.ourhome.tasks.usecases
 
-import app.ourhome.tasks.Category
-import app.ourhome.tasks.Routine
-import app.ourhome.tasks.RoutineAdded
-import app.ourhome.tasks.TaskRepository
-import app.ourhome.tasks.newId
+import app.ourhome.homes.usecases.GetToday
+import app.ourhome.shared.domain.newId
+import app.ourhome.tasks.domain.Category
+import app.ourhome.tasks.domain.Routine
+import app.ourhome.tasks.domain.RoutineAdded
+import app.ourhome.tasks.domain.TaskRepository
 import kotlin.time.Clock
 
 /** For now a new routine is always for today. */

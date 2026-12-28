@@ -1,9 +1,9 @@
 package app.ourhome.tasks.usecases
 
-import app.ourhome.tasks.CompletionUndone
-import app.ourhome.tasks.Task
-import app.ourhome.tasks.TaskRepository
-import app.ourhome.tasks.newId
+import app.ourhome.shared.domain.newId
+import app.ourhome.tasks.domain.CompletionUndone
+import app.ourhome.tasks.domain.Task
+import app.ourhome.tasks.domain.TaskRepository
 import kotlin.time.Clock
 
 /** Undoes every completion of the task, or another one would start to count. */

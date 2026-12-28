@@ -34,8 +34,8 @@ import app.ourhome.App
 import app.ourhome.AppDependencies
 import app.ourhome.Session
 import app.ourhome.Surroundings
-import app.ourhome.changes.SyncEvent
-import app.ourhome.homes.Person
+import app.ourhome.homes.domain.Person
+import app.ourhome.sync.domain.SyncEvent
 import kotlinx.datetime.TimeZoneContext
 import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArraySet

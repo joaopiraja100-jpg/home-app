@@ -89,8 +89,12 @@ kover {
         variant("jvm") {
             filters {
                 includes {
-                    packages("app.ourhome.changes")
-                    classes("app.ourhome.tasks.CompletionKt", "app.ourhome.tasks.data.TaskTablesKt")
+                    packages("app.ourhome.sync")
+                    classes(
+                        "app.ourhome.SyncWhileOpen*",
+                        "app.ourhome.tasks.domain.CompletionKt",
+                        "app.ourhome.tasks.infrastructure.TaskTables",
+                    )
                 }
                 excludes.classes("*_Impl*")
             }
@@ -110,6 +114,64 @@ tasks.register<CheckUseCases>("checkUseCases") {
     group = "verification"
     description = "Fails when a use case offers anything other than one operator fun invoke."
     useCases.from(fileTree("src/commonMain/kotlin") { include("**/usecases/*.kt") })
+}
+
+tasks.register<CheckLayers>("checkLayers") {
+    group = "verification"
+    description = "Fails when a layer imports one that is further out, or when shared/ imports a subject."
+    code.set(layout.projectDirectory.dir("src/commonMain/kotlin/app/ourhome"))
+}
+
+abstract class CheckLayers : DefaultTask() {
+    @get:InputDirectory
+    abstract val code: DirectoryProperty
+
+    /** What each layer cannot import. */
+    private val furtherOut =
+        mapOf(
+            "domain" to setOf("usecases", "infrastructure", "screens"),
+            "usecases" to setOf("infrastructure", "screens"),
+            "infrastructure" to setOf("usecases", "screens"),
+            "screens" to setOf("infrastructure"),
+        )
+
+    @TaskAction
+    fun check() {
+        val root = code.get().asFile
+        val problems =
+            root
+                .walk()
+                .filter { it.extension == "kt" }
+                .sortedBy { it.path }
+                .flatMap { file ->
+                    val folders =
+                        file
+                            .relativeTo(root)
+                            .path
+                            .split(File.separator)
+                            .dropLast(1)
+                    imports(file)
+                        .mapNotNull { (subject, layer) ->
+                            problem(folders, subject, layer)
+                        }.map { "${file.name}: $it. See docs/code-structure.md." }
+                }.toList()
+        if (problems.isNotEmpty()) throw GradleException(problems.joinToString("\n"))
+    }
+
+    /** The subject and the layer of each import, such as tasks and domain. What is outside the layers has none. */
+    private fun imports(file: File) =
+        file.readLines().mapNotNull { line -> Regex("^import app\\.ourhome\\.([a-z]+)\\.([a-z]+)\\..*").matchEntire(line)?.destructured }
+
+    private fun problem(
+        folders: List<String>,
+        subject: String,
+        layer: String,
+    ): String? =
+        when {
+            folders.firstOrNull() == "shared" && layer in furtherOut && subject != "shared" -> "shared/ cannot import $subject"
+            layer in furtherOut[folders.getOrNull(1)].orEmpty() -> "${folders[1]}/ cannot import $layer/"
+            else -> null
+        }
 }
 
 abstract class CheckUseCases : DefaultTask() {

@@ -32,10 +32,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.ourhome.design.AccentButton
-import app.ourhome.design.HomeColors
-import app.ourhome.design.HomeType
-import app.ourhome.design.minTouch
 import app.ourhome.resources.Res
 import app.ourhome.resources.months
 import app.ourhome.resources.task_complete
@@ -52,7 +48,11 @@ import app.ourhome.resources.today_title
 import app.ourhome.resources.today_window
 import app.ourhome.resources.weekdays
 import app.ourhome.resources.window_sunset
-import app.ourhome.tasks.Task
+import app.ourhome.shared.screens.AccentButton
+import app.ourhome.shared.screens.HomeColors
+import app.ourhome.shared.screens.HomeType
+import app.ourhome.shared.screens.minTouch
+import app.ourhome.tasks.domain.Task
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.painterResource

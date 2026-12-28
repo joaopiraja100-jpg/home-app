@@ -2,9 +2,9 @@ package app.ourhome.tasks.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.ourhome.tasks.Task
+import app.ourhome.homes.usecases.GetToday
+import app.ourhome.tasks.domain.Task
 import app.ourhome.tasks.usecases.CompleteTask
-import app.ourhome.tasks.usecases.GetToday
 import app.ourhome.tasks.usecases.ObserveTasks
 import app.ourhome.tasks.usecases.UndoCompletion
 import kotlinx.coroutines.ExperimentalCoroutinesApi

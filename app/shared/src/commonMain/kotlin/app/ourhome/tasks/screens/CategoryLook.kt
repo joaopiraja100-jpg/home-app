@@ -19,7 +19,7 @@ import app.ourhome.resources.ic_category_home
 import app.ourhome.resources.ic_category_personal
 import app.ourhome.resources.ic_category_pets
 import app.ourhome.resources.ic_category_plants
-import app.ourhome.tasks.Category
+import app.ourhome.tasks.domain.Category
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource

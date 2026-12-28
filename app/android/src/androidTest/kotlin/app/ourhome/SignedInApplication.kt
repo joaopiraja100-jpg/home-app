@@ -3,9 +3,9 @@ package app.ourhome
 import android.app.Application
 import android.content.Context
 import androidx.test.runner.AndroidJUnitRunner
-import app.ourhome.changes.network.KtorHomeApi
-import app.ourhome.changes.network.homeHttpClient
-import app.ourhome.homes.Person
+import app.ourhome.homes.domain.Person
+import app.ourhome.sync.infrastructure.KtorHomeApi
+import app.ourhome.sync.infrastructure.homeHttpClient
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer

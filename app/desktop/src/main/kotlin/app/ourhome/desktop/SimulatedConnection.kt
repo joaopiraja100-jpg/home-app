@@ -1,8 +1,8 @@
 package app.ourhome.desktop
 
-import app.ourhome.changes.HomeApi
-import app.ourhome.changes.network.KtorHomeApi
-import app.ourhome.changes.network.homeHttpClient
+import app.ourhome.sync.domain.HomeApi
+import app.ourhome.sync.infrastructure.KtorHomeApi
+import app.ourhome.sync.infrastructure.homeHttpClient
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.flow.Flow

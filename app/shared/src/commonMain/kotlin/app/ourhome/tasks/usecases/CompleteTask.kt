@@ -1,12 +1,12 @@
 package app.ourhome.tasks.usecases
 
-import app.ourhome.homes.Person
-import app.ourhome.tasks.Completion
-import app.ourhome.tasks.Task
-import app.ourhome.tasks.TaskCompleted
-import app.ourhome.tasks.TaskRepository
-import app.ourhome.tasks.newId
-import app.ourhome.tasks.theOneThatCounts
+import app.ourhome.homes.domain.Person
+import app.ourhome.shared.domain.newId
+import app.ourhome.tasks.domain.Completion
+import app.ourhome.tasks.domain.Task
+import app.ourhome.tasks.domain.TaskCompleted
+import app.ourhome.tasks.domain.TaskRepository
+import app.ourhome.tasks.domain.theOneThatCounts
 import kotlin.time.Clock
 
 /** Does nothing when the task is already completed, so a double tap records it once. */

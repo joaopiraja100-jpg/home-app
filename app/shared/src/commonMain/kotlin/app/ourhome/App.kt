@@ -9,8 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import app.ourhome.changes.SyncWhileOpen
-import app.ourhome.design.HomeTheme
+import app.ourhome.shared.screens.HomeTheme
 import app.ourhome.tasks.screens.NewRoutineScreen
 import app.ourhome.tasks.screens.TodayScreen
 

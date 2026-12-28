@@ -15,8 +15,8 @@ class SendChanges(
     parameters: WorkerParameters,
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
-        val synchroniser = (applicationContext as HomeApplication).dependencies.synchroniser
-        return if (synchroniser == null || synchroniser.sync()) Result.success() else Result.retry()
+        val syncChanges = (applicationContext as HomeApplication).dependencies.syncChanges
+        return if (syncChanges == null || syncChanges()) Result.success() else Result.retry()
     }
 
     companion object {

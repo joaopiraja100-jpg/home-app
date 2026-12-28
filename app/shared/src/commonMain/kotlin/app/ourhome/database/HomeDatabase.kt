@@ -7,14 +7,15 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import app.ourhome.changes.data.CursorEntity
-import app.ourhome.changes.data.PendingChangeDao
-import app.ourhome.changes.data.PendingChangeEntity
-import app.ourhome.homes.data.PersonDao
-import app.ourhome.homes.data.PersonEntity
-import app.ourhome.tasks.data.CompletionEntity
-import app.ourhome.tasks.data.RoutineEntity
-import app.ourhome.tasks.data.TaskDao
+import app.ourhome.homes.infrastructure.PersonDao
+import app.ourhome.homes.infrastructure.PersonEntity
+import app.ourhome.shared.infrastructure.Converters
+import app.ourhome.sync.infrastructure.CursorEntity
+import app.ourhome.sync.infrastructure.PendingChangeDao
+import app.ourhome.sync.infrastructure.PendingChangeEntity
+import app.ourhome.tasks.infrastructure.CompletionEntity
+import app.ourhome.tasks.infrastructure.RoutineEntity
+import app.ourhome.tasks.infrastructure.TaskDao
 import kotlinx.coroutines.CoroutineDispatcher
 
 @Database(

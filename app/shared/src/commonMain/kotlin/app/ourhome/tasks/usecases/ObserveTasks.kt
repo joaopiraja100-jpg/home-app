@@ -1,9 +1,9 @@
 package app.ourhome.tasks.usecases
 
-import app.ourhome.homes.Person
-import app.ourhome.tasks.Task
-import app.ourhome.tasks.TaskRepository
-import app.ourhome.tasks.theOneThatCounts
+import app.ourhome.homes.domain.Person
+import app.ourhome.tasks.domain.Task
+import app.ourhome.tasks.domain.TaskRepository
+import app.ourhome.tasks.domain.theOneThatCounts
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
