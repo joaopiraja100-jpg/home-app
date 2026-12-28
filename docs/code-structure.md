@@ -1,6 +1,8 @@
 # Code structure
 
-Where code goes in the app. The words module, interface and seam follow the `codebase-design` skill.
+Where code goes. The words module, interface and seam follow the `codebase-design` skill.
+
+## The app
 
 ```text
 app/shared/src/commonMain/kotlin/app/ourhome/
@@ -15,7 +17,46 @@ app/shared/src/commonMain/kotlin/app/ourhome/
 └── design/                      # colours, fonts and controls that any subject can use
 ```
 
+## The API
+
+```text
+contract/openapi.yaml            # what the phones and the API agreed on; code on both sides is generated from it
+api/
+├── cmd/api/                     # connects everything and starts the server
+├── internal/
+│   ├── tasks/                   # one folder for each subject, as in the app
+│   │   ├── routine.go, completion.go   # what the subject is
+│   │   ├── rejection.go         # why a change can never be applied
+│   │   ├── repository.go        # interface: what the rules need to keep
+│   │   ├── usecases/            # the rules, one function for each action
+│   │   └── postgres/            # implements the interface, with the SQL of the subject (queries/)
+│   ├── changes/                 # who may change a home, each change once, and what changed
+│   │   ├── change.go, changed.go
+│   │   ├── repository.go        # interfaces: every home, and one home while it is being changed
+│   │   └── postgres/            # implements the interfaces, and opens the transaction
+│   └── adapters/                # what serves every subject
+│       ├── httpapi/             # answers the routes, checks the login, writes the logs
+│       │   └── contract/        # generated from the contract
+│       └── database/            # the tables (migrations/), made of the ones of every subject
+└── test/                        # requests to the whole API, with a real database
+```
+
+As in the app, a subject has everything about it in its folder: its `postgres/` is what `data/` is there, and `adapters/database/` is what `database/` is. `migrations/` is shared because tables point to each other and are created in order. `httpapi/` is shared because the contract is one file, and the login and the logs are the same for every route.
+
+`changes/` is not a subject. It is what every subject goes through, and the only one of the rules that knows them all. It opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject adds a few lines there.
+
+`changes.Apply` surrounds every use case that changes something, so checking who is asking, and applying each change once, is written in one place. Both happen while the home is held for this change, so nobody can leave it in between. See [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md) and [ADR 0005](adr/0005-rules-apart-from-database-and-http.md).
+
+```text
+httpapi -> changes.Apply -> use case -> tasks.Repository <- postgres
+           (rules)          (rules)     (interface)         (adapter)
+```
+
+A new route starts in `contract/openapi.yaml` and a new query in the `postgres/` folder of its subject, with new tables in `migrations/`. `go generate ./...` then writes the code that nobody edits.
+
 ## Rules
+
+These are written with the app's names and apply to the API too, except where they say so.
 
 - **Code is grouped by subject, not by technical layer.** A change to shopping should stay inside `shopping/`. A new subject is a new folder with the same shape.
 - **A subject is used through its use cases and its own types.** Only `database/` and `App.kt` use what is in `data/`. Screens never do, and neither do other subjects.
@@ -31,10 +72,14 @@ ViewModel -> use case -> TaskRepository <- RoomTaskRepository -> TaskDao
 
 ## Use cases
 
+In the app:
+
 - **One class for each action,** named after what it does: `CompleteTask`, not `CompleteTaskUseCase`.
 - **Its only public function is `operator fun invoke`,** so it is called like a function: `completeTask(task)`.
 - **It exists because it has a rule,** such as what a double tap means or which day it is in the home. If it would only pass a call along, the ViewModel uses the repository interface.
 - **It has no interface of its own.** It is our code, with one implementation, and tests go through the screens.
+
+In the API it is one function for each action, such as `usecases.CompleteTask`. Every change has one, even when it only saves, so that the route never talks to the repository.
 
 ## Names
 
@@ -43,6 +88,8 @@ Write names in full: `repository`, not `repo`; `completion`, not `c`. This appli
 ## What is checked
 
 `checkAll` fails when code outside `data/`, `database/` and what connects the parts imports the database, and when a use case does not have the shape above. Names are checked in review.
+
+`api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when the code that knows HTTP imports a database, or the opposite, and when a name used across lines has one or two letters.
 
 ## When to create an interface
 
@@ -54,11 +101,11 @@ Our rules do not depend on tools that are outside our control and may be replace
 The interface:
 
 - sits beside the rules that need it, not beside the tool;
-- uses the words of the glossary and promises a result, such as "the change and its operation are saved together", not "open a transaction";
+- uses the words of the glossary and promises a result, such as "everything done to a home is kept, or none of it", not "open a transaction";
 - never shows a type of the tool. Its adapter translates, and is the only code that imports the tool.
 
 Do not create one between two modules of ours that have a single implementation, for code without rules, such as screens and what connects the parts, or for basic types such as dates and IDs.
 
-`TaskRepository` is the example to follow.
+`TaskRepository` in the app, and `changes.Homes` in the API, are the examples to follow.
 
 This is easy to change, so it is not an ADR. When a rule gets in the way, change it here in the same pull request.

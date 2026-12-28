@@ -1,0 +1,83 @@
+version: "2"
+linters:
+  # Added to the ones golangci-lint turns on by default.
+  enable:
+    - bodyclose
+    - depguard
+    - errorlint
+    - exhaustive
+    - gosec
+    - misspell
+    - noctx
+    - revive
+    - unconvert
+    - varnamelen
+  settings:
+    depguard:
+      rules:
+        # What each part may use. In a strict list everything else is refused, so a new dependency is a decision.
+        # See docs/code-structure.md.
+        rules:
+          list-mode: strict
+          files:
+            - "**/internal/**"
+            - "!**/internal/adapters/**"
+            - "!**/internal/*/postgres/**"
+          allow:
+            - $gostd
+            - github.com/google/uuid
+            - ourhome.app/api/internal/tasks$
+          deny:
+            - pkg: database/sql
+              desc: Only the postgres folders and internal/adapters/database know the database.
+            - pkg: net/http
+              desc: Only internal/adapters/httpapi knows HTTP.
+            - pkg: encoding/json
+              desc: Only internal/adapters/httpapi knows JSON.
+        http:
+          list-mode: strict
+          files: ["**/internal/adapters/httpapi/*.go"]
+          allow:
+            - $gostd
+            - github.com/coreos/go-oidc
+            - github.com/getkin/kin-openapi
+            - github.com/google/uuid
+            - github.com/oapi-codegen/runtime
+            - ourhome.app/api/internal/adapters/httpapi/contract$
+            - ourhome.app/api/internal/changes$
+            - ourhome.app/api/internal/tasks$
+            - ourhome.app/api/internal/tasks/usecases$
+          deny:
+            - pkg: database/sql
+              desc: Use the interface that sits beside the rules.
+        database:
+          files:
+            - "**/internal/adapters/database/**"
+            - "**/internal/*/postgres/**"
+          deny:
+            - pkg: ourhome.app/api/internal/adapters/httpapi
+              desc: The database does not know who is asking.
+            - pkg: net/http
+              desc: Only internal/adapters/httpapi knows HTTP.
+    varnamelen:
+      # A short name used beyond the next line needs to be in the list.
+      max-distance: 1
+      check-receiver: true
+      check-return: true
+      check-type-param: true
+      ignore-names: [ctx, err, id, t, m]
+    revive:
+      rules:
+        - name: context-as-argument
+        - name: exported
+        - name: unused-parameter
+        - name: unused-receiver
+        - name: error-strings
+        - name: indent-error-flow
+  exclusions:
+    generated: strict
+formatters:
+  enable: [gofumpt, goimports]
+  settings:
+    goimports:
+      local-prefixes: [ourhome.app]

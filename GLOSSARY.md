@@ -18,6 +18,10 @@ _Avoid_: To-do, item, instance
 The record that a task was done, by whom and when. A task has at most one that counts.
 _Avoid_: Check, log entry
 
+**Undone** (pt-BR: desfeita):
+Said of a completion that stopped counting because someone in the home took it back. It stays in the history.
+_Avoid_: Deleted, removed
+
 **Skipped** (pt-BR: pulada):
 Said of a task that a person chose not to do this time, so the routine moves on. Different from "not done", which is a daily task that nobody completed by midnight.
 _Avoid_: Cancelled, postponed
@@ -33,6 +37,16 @@ _Avoid_: Hidden, secret, personal
 **Reminder** (pt-BR: lembrete):
 An alert on a person's phone about a task.
 _Avoid_: Alarm, notification
+
+### Changes
+
+**Change** (pt-BR: mudança):
+Something a person did on a phone, such as completing a task. It has its own identifier, called its key, and counts once however many times it is sent.
+_Avoid_: Operation, event, command
+
+**Rejected** (pt-BR: recusada):
+Said of a change that can never be applied. It alters nothing in the home.
+_Avoid_: Failed, conflict
 
 ### Plants and pets
 

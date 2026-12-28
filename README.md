@@ -12,6 +12,8 @@ A personal app for organising a shared home: tasks, shopping, plants and pets.
 
 ## Running it
 
+### The app
+
 The app is in `app/`: `shared` has the screens and the data, `android` the Android app, and `desktop` a version for trying and simulating it on a computer.
 
 ```bash
@@ -19,6 +21,14 @@ cd app && ./gradlew checkAll
 ```
 
 This runs every check that a pull request needs, except the Android emulator. See [testing](docs/testing.md) for each part.
+
+### The API
+
+The API is in `api/`, and what it agreed with the app is in `contract/openapi.yaml`. It needs Go and a PostgreSQL server.
+
+```bash
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/postgres api/check.sh
+```
 
 ## Agent skills
 

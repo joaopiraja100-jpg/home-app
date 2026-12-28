@@ -10,11 +10,11 @@ It must answer three questions: did the reminder ring, did the change reach the 
 |---|---|---|
 | API | One structured log line per request: route, status, duration, device ID, home ID and trace ID. Errors with their cause. | Google Cloud Logging |
 | API | Traces of requests and database queries, through OpenTelemetry | Google Cloud Trace |
-| API | Request count, errors and duration; operations applied, repeated and rejected; push failures; backup result and age | Google Cloud Monitoring |
+| API | Request count, errors and duration; changes applied, repeated and rejected; push failures; backup result and age | Google Cloud Monitoring |
 | App | Diagnostic events: sync started, finished or failed; number and age of unsent changes; reminder scheduled, shown, confirmed, snoozed or missed; notification permission; app version and Android version | The app's own log, then our API, then Cloud Logging |
 | App | Crashes and freezes | Firebase Crashlytics |
 
-- Every operation keeps its ID from the phone to the database, so one change can be followed from end to end.
+- Every change keeps its ID from the phone to the database, so one change can be followed from end to end.
 - Diagnostic events are saved on the phone and sent when there is a connection. They never delay or block a person's changes. The phone keeps at most 7 days or 5 MB, whichever comes first.
 - The server keeps logs for 30 days.
 
@@ -39,10 +39,10 @@ Everything is read in one place, the project's Google Cloud console, from a comp
 
 **Saved searches**, also in the repository:
 
-- everything about one operation, from the tap on one phone to the update on the other;
+- everything about one change, from the tap on one phone to the update on the other;
 - everything from one device on one day;
 - all reminders that were scheduled and never shown;
-- rejected operations and why.
+- rejected changes and why.
 
 Devices appear by ID and phone model, never by the person's name. A phone that is offline reports later, so its latest data can be missing. The dashboard shows the time of the last contact so that silence is not read as "all good".
 
@@ -60,7 +60,7 @@ Keep the list this short: an alert that is usually ignored gets fixed or removed
 
 ### Checking that monitoring works
 
-Monitoring is tested like any other feature. Before the app holds real data, each alert is triggered on purpose once, and one operation is followed from end to end with the saved search.
+Monitoring is tested like any other feature. Before the app holds real data, each alert is triggered on purpose once, and one change is followed from end to end with the saved search.
 
 ## In development
 

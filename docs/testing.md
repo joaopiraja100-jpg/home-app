@@ -4,6 +4,8 @@ How we know a change works. Agreed on 2026-12-27.
 
 ## Running the checks
 
+### The app
+
 One command runs what a pull request needs, except the Android emulator. It needs JDK 21 and the Android SDK.
 
 ```bash
@@ -18,7 +20,22 @@ cd app && ./gradlew checkAll
 | Fix formatting | `./gradlew ktlintFormat` | |
 | Open the app in a window | `./gradlew :desktop:run` | |
 
-The API, and everything below that involves it or a second phone, arrives with the tickets that need it.
+### The API
+
+One command runs what a pull request needs, except the search for known vulnerabilities, which CI does. It needs Go and a PostgreSQL server where it can create a database. Each run creates its own and removes it at the end.
+
+```bash
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/postgres api/check.sh
+```
+
+| Part | Command, inside `api/` | Result |
+|---|---|---|
+| Tests | `go test ./...` | |
+| Coverage of each line | `go tool cover -html=build/coverage.out` | opens in the browser |
+| Generate code from the contract and the SQL | `go generate ./...` | |
+| Fix formatting | `go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 fmt` | |
+
+The second phone in the simulation, and everything below that involves it, arrives with the app's sync.
 
 ## Where tests attach
 
@@ -27,6 +44,8 @@ Tests check behaviour from the outside, at two points only. Internal modules can
 1. **API:** tests send HTTP requests, as the app would, to the real API with a real PostgreSQL database.
 2. **App:** tests perform a person's actions on the real screens and check what the screens show, with the real local database and a fake server that follows the OpenAPI contract.
 
+Every answer the API gives in a test is also compared with the contract.
+
 Do not add tests that call internal functions directly. If a rule has many cases, such as repeat dates, run the cases as a table through one of the two points.
 
 ## Coverage
@@ -34,7 +53,7 @@ Do not add tests that call internal functions directly. If a rule has many cases
 - Measured on every pull request, separately for the API and the app. The report is kept with the run.
 - The build fails when line coverage is below **80%** in either one.
 - The code that decides repeat dates, reminders, permissions between homes, and sync merging needs **90%** line coverage.
-- Generated code and the thin code that calls Android or Google services are left out of the count. Each exclusion is listed in `app/shared/build.gradle.kts` with its reason. The thin code that calls Android lives in `app/android`, which is not measured.
+- Generated code and the thin code that calls Android or Google services are left out of the count. Each exclusion is listed with its reason in `app/shared/build.gradle.kts` or `api/.testcoverage.yml`. The thin code that calls Android lives in `app/android`, which is not measured.
 - Coverage shows what was never run. It does not show that a rule was checked, so never write a test only to raise the number.
 
 ## Simulation

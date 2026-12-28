@@ -1,0 +1,267 @@
+openapi: 3.0.3
+info:
+  title: Home App API
+  version: "1"
+  description: |
+    How the phones send what people do and learn what changed.
+
+    A phone changes its own copy first and keeps each change in a queue. It sends the queue
+    one change at a time, in order, and then asks for what changed.
+
+    What the phone does with each answer to a change:
+
+    - 204: takes it off the queue. It was applied, now or before.
+    - 400 or 422: takes it off the queue, because it can never be applied, and downloads everything again.
+    - 401: renews the login and sends it again.
+    - 404: keeps it. The home does not exist, or the person does not belong to it.
+    - no answer, or 5xx: stops there and tries again later, in the same order and with the same keys.
+servers:
+  - url: /
+security:
+  - person: []
+paths:
+  /v1/homes/{homeId}/routines:
+    parameters:
+      - $ref: "#/components/parameters/HomeId"
+    post:
+      operationId: addRoutine
+      summary: Add a routine
+      description: Changes nothing if a routine with this ID exists.
+      parameters:
+        - $ref: "#/components/parameters/ChangeKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Routine"
+      responses: &change
+        "204":
+          description: The change was applied, now or before.
+        "400":
+          $ref: "#/components/responses/Malformed"
+        "401":
+          $ref: "#/components/responses/NotSignedIn"
+        "404":
+          $ref: "#/components/responses/NoSuchHome"
+        "422":
+          $ref: "#/components/responses/Rejected"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /v1/homes/{homeId}/completions:
+    parameters:
+      - $ref: "#/components/parameters/HomeId"
+    post:
+      operationId: completeTask
+      summary: Complete a task
+      description: |
+        The person who completed it comes from the login. When two people complete the same task,
+        both completions are kept, and the phones decide which one counts.
+      parameters:
+        - $ref: "#/components/parameters/ChangeKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewCompletion"
+      responses: *change
+  /v1/homes/{homeId}/completions/{completionId}/undo:
+    parameters:
+      - $ref: "#/components/parameters/HomeId"
+      - name: completionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: undoCompletion
+      summary: Undo a completion
+      description: The completion is kept, with the time it was undone. Undoing it again changes nothing.
+      parameters:
+        - $ref: "#/components/parameters/ChangeKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [undoneAt]
+              properties:
+                undoneAt:
+                  type: string
+                  format: date-time
+      responses: *change
+  /v1/homes/{homeId}/changes:
+    parameters:
+      - $ref: "#/components/parameters/HomeId"
+    get:
+      operationId: getChanges
+      summary: What changed in the home
+      parameters:
+        - name: after
+          in: query
+          description: The cursor of the last answer. Without it, the answer has everything.
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+      responses:
+        "200":
+          description: What this person may see and changed after the cursor.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Changes"
+        "400":
+          $ref: "#/components/responses/Malformed"
+        "401":
+          $ref: "#/components/responses/NotSignedIn"
+        "404":
+          $ref: "#/components/responses/NoSuchHome"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+components:
+  securitySchemes:
+    person:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    HomeId:
+      name: homeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ChangeKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Identifies the change. The phone creates it when the person makes the change, not when it is sent,
+        so that every attempt has the same key and the change is applied once.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Malformed:
+      description: The request does not follow this contract.
+    NotSignedIn:
+      description: The login is missing, invalid or expired.
+    NoSuchHome:
+      description: The home does not exist, or the person does not belong to it. The answer is the same.
+    Rejected:
+      description: The change can never be applied. Nothing was changed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Rejection"
+    Unavailable:
+      description: The API cannot check logins right now, so it does not know whether this one is valid. Nothing was changed.
+  schemas:
+    Rejection:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          description: For the logs, not for people. New reasons may appear.
+          example: routine_not_found
+    Category:
+      type: string
+      enum: [home, plants, pets, personal]
+    Routine:
+      type: object
+      required: [id, name, category, date, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+        category:
+          $ref: "#/components/schemas/Category"
+        date:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+    NewCompletion:
+      type: object
+      required: [id, routineId, taskDate, completedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        routineId:
+          type: string
+          format: uuid
+        taskDate:
+          type: string
+          format: date
+        completedAt:
+          type: string
+          format: date-time
+          description: When the person marked the task on the phone.
+    Completion:
+      type: object
+      required: [id, routineId, taskDate, completedAt, completedBy]
+      properties:
+        id:
+          type: string
+          format: uuid
+        routineId:
+          type: string
+          format: uuid
+        taskDate:
+          type: string
+          format: date
+        completedAt:
+          type: string
+          format: date-time
+        completedBy:
+          type: string
+          format: uuid
+        undoneAt:
+          type: string
+          format: date-time
+    Person:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    Changes:
+      type: object
+      required: [people, routines, completions, cursor, more]
+      properties:
+        people:
+          type: array
+          description: Everyone in the home, in every answer.
+          items:
+            $ref: "#/components/schemas/Person"
+        routines:
+          type: array
+          items:
+            $ref: "#/components/schemas/Routine"
+        completions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Completion"
+        cursor:
+          type: integer
+          format: int64
+          description: How far this answer goes. A number that grows with each change in the home, not a date.
+        more:
+          type: boolean
+          description: |
+            Whether there is more to ask for after this cursor. The API can split large answers
+            without waiting for the phones to be updated.

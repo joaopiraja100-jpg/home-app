@@ -1,0 +1,13 @@
+# The limits agreed in docs/testing.md.
+# cmd/ is not measured, because it only connects the parts.
+profile: build/coverage.out
+threshold:
+  total: 80
+override:
+  # Who may see a home, and what makes a change count once.
+  - path: ^internal/changes$
+    threshold: 90
+exclude:
+  paths:
+    - \.gen\.go$ # generated from the contract
+    - ^internal/[a-z]+/postgres/queries/ # generated from the SQL
