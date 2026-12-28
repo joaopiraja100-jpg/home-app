@@ -78,6 +78,18 @@ class TodayTest {
         }
 
     @Test
+    fun `returning to the app on another day shows that day`() =
+        onAPhone {
+            addRoutine("Water the fern")
+            leaveApp()
+            wait(1.days)
+            returnToApp()
+            sees("Sunday,\nDecember 27")
+            sees("Nothing for today")
+            doesNotSee("Water the fern")
+        }
+
+    @Test
     fun `the day follows the time zone of the home`() =
         onAPhone {
             wait(15.hours)

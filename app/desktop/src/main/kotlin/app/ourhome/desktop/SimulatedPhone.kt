@@ -16,7 +16,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -50,6 +49,7 @@ val portuguese: Locale = Locale.forLanguageTag("pt-BR")
  * A person using the real app without a phone: they tap and type, and see only what is on the screen.
  * The app keeps its data in a real database and reads a clock that moves only with [wait].
  */
+@Suppress("TooManyFunctions") // One for each thing a person can do with a phone.
 @OptIn(ExperimentalTestApi::class)
 class SimulatedPhone internal constructor(
     private val ui: SkikoComposeUiTest,
@@ -89,6 +89,11 @@ class SimulatedPhone internal constructor(
         closing.dependencies.database.close()
     }
 
+    /** The person goes to another app; this one stays open behind it. */
+    fun leaveApp() = moveApp(Lifecycle.State.CREATED)
+
+    fun returnToApp() = moveApp(Lifecycle.State.RESUMED)
+
     fun wait(duration: Duration) {
         now += duration
     }
@@ -109,10 +114,8 @@ class SimulatedPhone internal constructor(
 
     fun sees(text: String) = ui.waitUntil("the text '$text'", TIMEOUT) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
 
-    fun doesNotSee(text: String) {
-        ui.waitForIdle()
-        ui.onNodeWithText(text).assertDoesNotExist()
-    }
+    fun doesNotSee(text: String) =
+        ui.waitUntil("the text '$text' to go away", TIMEOUT) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
 
     /** Saves what is on the screen, numbered in the order it happened. Does nothing in tests. */
     fun screenshot(name: String) {
@@ -127,6 +130,12 @@ class SimulatedPhone internal constructor(
     internal fun discard() {
         closeApp()
         data.toFile().deleteRecursively()
+    }
+
+    private fun moveApp(state: Lifecycle.State) {
+        val app = checkNotNull(running) { "The app is closed" }
+        ui.waitForIdle()
+        ui.runOnUiThread { app.lifecycle.currentState = state }
     }
 
     /** On the desktop the test library sends input outside the main thread, which a phone never does. */
