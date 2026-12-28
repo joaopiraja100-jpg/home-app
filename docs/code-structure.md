@@ -111,9 +111,19 @@ In the API it is one function for each action, such as `usecases.CompleteTask`. 
 
 Write names in full: `repository`, not `repo`; `completion`, not `c`. This applies to code and SQL. Short names are only for what everyone writes that way, such as `id`, and `ctx` and `err` in Go.
 
+## Lambdas in Kotlin
+
+The last line of a lambda is its result, with no `return`, which is easy to miss in a longer one. So a lambda that gives back a value and has more than one line becomes a function with a name, and the lambda only calls it:
+
+```kotlin
+repository.changeTask(task.routineId, task.date) { completions -> complete(task, completions, now) }
+```
+
+Operations on lists and flows, and Compose, are the exception: there everyone expects it. Avoid `with` and `run`, which hide whose fields are being read. `this.` is left out, as usual in Kotlin.
+
 ## What is checked
 
-`checkAll` fails when code outside `infrastructure/`, `database/` and what connects the parts imports the database, HTTP or the generated client, when a layer imports one it should not know, when `shared/` imports a subject, and when a use case does not have the shape above. Names are checked in review.
+`checkAll` fails when code outside `infrastructure/`, `database/` and what connects the parts imports the database, HTTP or the generated client, when a layer imports one it should not know, when `shared/` imports a subject, and when a use case does not have the shape above. Names and lambdas are checked in review.
 
 `api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when the code that knows HTTP imports a database, or the opposite, and when a name used across lines has one or two letters.
 

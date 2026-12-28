@@ -29,27 +29,30 @@ class RoomChangeRepository(
             .map { }
 
     /** Puts the changes that [decide] returns in the queue and applies them to the tables: all of it, or nothing. */
-    suspend fun make(decide: suspend () -> List<TaskChange>): List<TaskChange> =
-        inTransaction {
-            decide().onEach { change ->
-                queue.add(change.toPending())
-                tasks.apply(change)
-            }
+    suspend fun make(decide: suspend () -> List<TaskChange>): List<TaskChange> = inTransaction { queueAndApply(decide()) }
+
+    private suspend fun queueAndApply(changes: List<TaskChange>): List<TaskChange> {
+        for (change in changes) {
+            queue.add(change.toPending())
+            tasks.apply(change)
         }
+        return changes
+    }
 
     override suspend fun nextToSend(): TaskChange? = queue.first()?.toChange()
 
     override suspend fun removeFromQueue(change: TaskChange) = queue.delete(change.id)
 
-    override suspend fun discard(change: TaskChange) =
+    override suspend fun discard(change: TaskChange) {
         inTransaction {
             queue.delete(change.id)
             queue.forgetCursor()
         }
+    }
 
     override suspend fun cursor(): Long? = queue.cursor()
 
-    override suspend fun receive(changed: HomeChanges) =
+    override suspend fun receive(changed: HomeChanges) {
         inTransaction {
             if (queue.cursor() == null) tasks.deleteAll()
             database.people().save(changed.people.map { PersonEntity(it.id, it.name) })
@@ -57,12 +60,17 @@ class RoomChangeRepository(
             queue.all().forEach { tasks.apply(it.toChange()) }
             queue.save(CursorEntity(changed.cursor))
         }
+    }
 
-    override suspend fun waiting(): WaitingChanges = queue.all().let { WaitingChanges(it.size, it.firstOrNull()?.madeAt) }
+    override suspend fun waiting(): WaitingChanges {
+        val changes = queue.all()
+        return WaitingChanges(changes.size, changes.firstOrNull()?.madeAt)
+    }
 
-    private suspend fun <T> inTransaction(work: suspend () -> T): T =
-        database
-            .useWriterConnection { connection -> connection.immediateTransaction { work() } }
-            // Room does this by itself only for a transaction that starts in a DAO.
-            .also { database.invalidationTracker.refreshAsync() }
+    private suspend fun <T> inTransaction(work: suspend () -> T): T {
+        val result = database.useWriterConnection { connection -> connection.immediateTransaction { work() } }
+        // Room does this by itself only for a transaction that starts in a DAO.
+        database.invalidationTracker.refreshAsync()
+        return result
+    }
 }

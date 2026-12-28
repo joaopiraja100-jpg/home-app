@@ -40,15 +40,14 @@ class KtorHomeApi(
 ) : HomeApi {
     private val routes = DefaultApi(baseUrl, client)
 
-    override suspend fun send(change: TaskChange): Rejection? =
-        ask {
-            val answer = request(change)
-            when (answer.status) {
-                APPLIED -> null
-                MALFORMED -> Rejection("malformed")
-                REJECTED -> Rejection(answer.typedBody<ContractRejection>(typeInfo<ContractRejection>()).reason)
-                else -> throw NoAnswer("status ${answer.status}")
-            }
+    override suspend fun send(change: TaskChange): Rejection? = ask { rejectionIn(request(change)) }
+
+    private suspend fun rejectionIn(answer: HttpResponse<Unit>): Rejection? =
+        when (answer.status) {
+            APPLIED -> null
+            MALFORMED -> Rejection("malformed")
+            REJECTED -> Rejection(answer.typedBody<ContractRejection>(typeInfo<ContractRejection>()).reason)
+            else -> throw NoAnswer("status ${answer.status}")
         }
 
     private suspend fun DefaultApi.request(change: TaskChange): HttpResponse<Unit> =
@@ -58,12 +57,12 @@ class KtorHomeApi(
             is CompletionUndone -> undoCompletion(homeId, change.completionId, change.id, UndoCompletionRequest(change.undoneAt))
         }
 
-    override suspend fun changedAfter(cursor: Long?): HomeChanges =
-        ask {
-            val answer = getChanges(homeId, cursor)
-            if (answer.status != OK) throw NoAnswer("status ${answer.status}")
-            answer.body().toHomeChanges()
-        }
+    override suspend fun changedAfter(cursor: Long?): HomeChanges = ask { changesIn(getChanges(homeId, cursor)) }
+
+    private suspend fun changesIn(answer: HttpResponse<Changes>): HomeChanges {
+        if (answer.status != OK) throw NoAnswer("status ${answer.status}")
+        return answer.body().toHomeChanges()
+    }
 
     /** Anything that is not an answer of our API, such as the page of a hotel's Wi-Fi, means trying again later. */
     private suspend fun <T> ask(request: suspend DefaultApi.() -> T): T =

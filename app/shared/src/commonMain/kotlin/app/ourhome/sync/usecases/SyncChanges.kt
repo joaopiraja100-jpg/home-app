@@ -20,19 +20,20 @@ class SyncChanges(
     private var failure: String? = null
 
     /** False when there was no answer, and it has to be tried again later. */
-    suspend operator fun invoke(): Boolean =
-        oneAtATime.withLock {
-            try {
-                sendQueue()
-                receiveChanges()
-                if (failure != null) log(SyncEvent("sync_restored"))
-                failure = null
-                true
-            } catch (noAnswer: NoAnswer) {
-                logFailure(noAnswer.reason)
-                false
-            }
+    suspend operator fun invoke(): Boolean = oneAtATime.withLock { sendAndReceive() }
+
+    private suspend fun sendAndReceive(): Boolean {
+        try {
+            sendQueue()
+            receiveChanges()
+        } catch (noAnswer: NoAnswer) {
+            logFailure(noAnswer.reason)
+            return false
         }
+        if (failure != null) log(SyncEvent("sync_restored"))
+        failure = null
+        return true
+    }
 
     private suspend fun sendQueue() {
         while (true) {

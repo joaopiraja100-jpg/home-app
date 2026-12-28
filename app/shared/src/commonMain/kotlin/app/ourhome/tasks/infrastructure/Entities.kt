@@ -43,8 +43,13 @@ internal fun Routine.toEntity() = RoutineEntity(id, name, category, date, create
 
 /** Only the person's own name can be missing, before the first sync, and it is never shown. */
 internal fun NamedCompletion.toCompletion() =
-    with(completion) {
-        Completion(id, routineId, taskDate, markedAt, completedBy?.let { Person(it, completedByName.orEmpty()) }, undoneAt)
-    }
+    Completion(
+        completion.id,
+        completion.routineId,
+        completion.taskDate,
+        completion.markedAt,
+        completion.completedBy?.let { Person(it, completedByName.orEmpty()) },
+        completion.undoneAt,
+    )
 
 internal fun Completion.toEntity() = CompletionEntity(id, routineId, taskDate, markedAt, completedBy?.id, undoneAt)

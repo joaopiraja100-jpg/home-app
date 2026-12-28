@@ -8,7 +8,6 @@ import app.ourhome.tasks.domain.Routine
 import app.ourhome.tasks.domain.RoutineAdded
 import app.ourhome.tasks.domain.TaskChange
 import app.ourhome.tasks.domain.TaskCompleted
-import app.ourhome.tasks.infrastructure.toCompletion
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -49,30 +48,45 @@ sealed interface StoredChange {
     ) : StoredChange
 }
 
-internal fun TaskChange.toPending(): PendingChangeEntity {
-    val (stored, madeAt) =
-        when (this) {
-            is RoutineAdded -> {
-                with(routine) { StoredChange.AddedRoutine(id, name, category, date, createdAt) to createdAt }
-            }
+internal fun TaskChange.toPending() =
+    PendingChangeEntity(id = id, content = Json.encodeToString<StoredChange>(toStored()), madeAt = madeAt())
 
-            is TaskCompleted -> {
-                with(completion) { StoredChange.CompletedTask(id, routineId, taskDate, markedAt, completedBy?.id) to markedAt }
-            }
-
-            is CompletionUndone -> {
-                StoredChange.UndoneCompletion(completionId, undoneAt) to undoneAt
-            }
+private fun TaskChange.toStored(): StoredChange =
+    when (this) {
+        is RoutineAdded -> {
+            StoredChange.AddedRoutine(routine.id, routine.name, routine.category, routine.date, routine.createdAt)
         }
-    return PendingChangeEntity(id = id, content = Json.encodeToString<StoredChange>(stored), madeAt = madeAt)
-}
+
+        is TaskCompleted -> {
+            StoredChange.CompletedTask(
+                completion.id,
+                completion.routineId,
+                completion.taskDate,
+                completion.markedAt,
+                completion.completedBy?.id,
+            )
+        }
+
+        is CompletionUndone -> {
+            StoredChange.UndoneCompletion(completionId, undoneAt)
+        }
+    }
+
+private fun TaskChange.madeAt(): Instant =
+    when (this) {
+        is RoutineAdded -> routine.createdAt
+        is TaskCompleted -> completion.markedAt
+        is CompletionUndone -> undoneAt
+    }
 
 internal fun PendingChangeEntity.toChange(): TaskChange =
     when (val stored = Json.decodeFromString<StoredChange>(content)) {
-        is StoredChange.AddedRoutine -> RoutineAdded(id, with(stored) { Routine(id, name, category, date, createdAt) })
+        is StoredChange.AddedRoutine -> RoutineAdded(id, stored.toRoutine())
         is StoredChange.CompletedTask -> TaskCompleted(id, stored.toCompletion())
         is StoredChange.UndoneCompletion -> CompletionUndone(id, stored.completionId, stored.undoneAt)
     }
+
+private fun StoredChange.AddedRoutine.toRoutine() = Routine(id, name, category, date, createdAt)
 
 /** The name is not kept: the tables and the API only need to know who it was. */
 private fun StoredChange.CompletedTask.toCompletion() =
