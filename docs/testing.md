@@ -1,6 +1,24 @@
 # Testing
 
-How we know a change works. Agreed on 2026-12-27. Nothing here is built yet; the first ticket sets it up.
+How we know a change works. Agreed on 2026-12-27.
+
+## Running the checks
+
+One command runs what a pull request needs, except the Android emulator. It needs JDK 21 and the Android SDK.
+
+```bash
+cd app && ./gradlew checkAll
+```
+
+| Part | Command | Result |
+|---|---|---|
+| Screen tests | `./gradlew :shared:jvmTest` | `shared/build/reports/tests/jvmTest` |
+| Coverage | `./gradlew :shared:koverHtmlReport` | `shared/build/reports/kover/html` |
+| Simulation | `./gradlew :desktop:simulate` | screenshots in `desktop/build/simulation` |
+| Fix formatting | `./gradlew ktlintFormat` | |
+| Open the app in a window | `./gradlew :desktop:run` | |
+
+The API, and everything below that involves it or a second phone, arrives with the tickets that need it.
 
 ## Where tests attach
 
@@ -16,7 +34,7 @@ Do not add tests that call internal functions directly. If a rule has many cases
 - Measured on every pull request, separately for the API and the app. The report is kept with the run.
 - The build fails when line coverage is below **80%** in either one.
 - The code that decides repeat dates, reminders, permissions between homes, and sync merging needs **90%** line coverage.
-- Generated code and the thin code that calls Android or Google services are left out of the count. Each exclusion is listed in one place with its reason.
+- Generated code and the thin code that calls Android or Google services are left out of the count. Each exclusion is listed in `app/shared/build.gradle.kts` with its reason. The thin code that calls Android lives in `app/android`, which is not measured.
 - Coverage shows what was never run. It does not show that a rule was checked, so never write a test only to raise the number.
 
 ## Simulation
@@ -34,7 +52,7 @@ It can:
 
 Google login, photo storage and push delivery are replaced by local stand-ins. The API reaches them through configuration, so it has no special test mode and no login bypass.
 
-Scenarios are kept in the repository and also run on every pull request. They start small, with the main flow of each feature.
+Scenarios are kept in `app/desktop/src/main/kotlin/app/ourhome/desktop/Simulation.kt` and also run on every pull request. They start small, with the main flow of each feature.
 
 ## Every change made by Claude
 
@@ -65,7 +83,11 @@ On 2026-12-27, a throwaway project showed that a Claude Code cloud session can:
 - measure and enforce line coverage with Kover;
 - run a local PostgreSQL 16 server, already installed there.
 
-Not tried yet: two apps running against the real API, building the Android app, and the emulator on GitHub Actions.
+On 2026-12-28, the first ticket showed that a cloud session can also build the Android app and run Android Lint.
+
+Not tried yet: two apps running against the real API.
+
+A cloud session starts without the Android SDK. `sdkmanager` does not work there, because it needs a host that is blocked. Download the command-line packages from `dl.google.com` and set `sdk.dir` in `app/local.properties`; Gradle then installs the platform by itself.
 
 Two settings are needed there:
 

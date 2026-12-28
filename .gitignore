@@ -1,0 +1,17 @@
+*.iml
+.idea/
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# Keys and generated configuration
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
+*service-account*.json

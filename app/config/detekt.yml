@@ -1,0 +1,19 @@
+# Only what differs from detekt's defaults. ktlint already covers formatting.
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    # Compose code names composition locals and design values like types.
+    propertyPattern: '[A-Za-z][A-Za-z0-9]*'
+style:
+  MaxLineLength:
+    # ktlint checks it, with the limit in .editorconfig.
+    active: false
+  MagicNumber:
+    # Sizes and colours are the design itself, written where they are used.
+    excludes: ['**/design/**', '**/today/**', '**/routines/**', '**/desktop/**']
+complexity:
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
