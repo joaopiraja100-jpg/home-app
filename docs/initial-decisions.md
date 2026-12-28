@@ -84,8 +84,8 @@ Letters, films and books, and finances are designed in the prototype but are not
 - **Offline first:** every action is written to the device and added to an outbox.
 - **Record IDs:** UUID version 7, created on the phone, so a record has its final ID while offline. PostgreSQL stores them in `uuid` columns. The time inside an ID comes from a phone whose clock may be wrong, so nothing is ordered or decided by it.
 - **Our own sync:**
-  - operations carry a unique ID, so retries do not create duplicates;
-  - each batch is applied in one transaction;
+  - changes carry a unique ID, so retries do not create duplicates;
+  - each change is applied in one transaction, together with its ID;
   - changes are pulled by version;
   - conflicts are merged field by field, see [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md);
   - completions are separate records, and deletions are soft.

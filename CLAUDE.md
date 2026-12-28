@@ -31,7 +31,7 @@ The prototype linked in `docs/design.md` is the reference for the Portuguese tex
 
 Never say that a change works without having seen it work. Follow "Every change made by Claude" in `docs/testing.md`: tests, coverage, simulation, screenshots and logs, then a report of what was and was not checked.
 
-Run `cd app && ./gradlew checkAll` before opening a pull request. The screenshots of the simulation are in `app/desktop/build/simulation`.
+Before opening a pull request, run `cd app && ./gradlew checkAll` for the app and `api/check.sh` for the API. The screenshots of the simulation are in `app/desktop/build/simulation`.
 
 New behaviour that can fail out of sight, such as sync, reminders and background work, gets logs or diagnostic events in the same change. Never log personal content. See `docs/observability.md`.
 

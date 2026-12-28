@@ -1,6 +1,6 @@
 # Delivery
 
-How a change gets from an idea to the phones. Agreed on 2026-12-27. The checks of the app run in `.github/workflows/ci.yml`; the rest arrives with its tickets.
+How a change gets from an idea to the phones. Agreed on 2026-12-27. The checks of the app and of the API run in `.github/workflows/ci.yml`; the rest arrives with its tickets.
 
 ## From an idea to the phones
 
@@ -31,6 +31,7 @@ An urgent fix follows the same steps. It starts with a test or scenario that fai
 - The Android emulator runs when Android code, reminders, notifications or the local database change, and before each release.
 - `cd app && ./gradlew checkAll` runs the same linters, tests, coverage check and simulation locally, so problems are found before pushing.
 - The job named `CI` passes only when every other job passed or was not needed. It is the one check that `main` requires.
+- `api/check.sh` does the same for the API.
 - Changes to documentation alone skip the build and the simulation.
 - Sonar starts as information only. It becomes a required check once its rules are adjusted and false alarms are rare.
 - A rule is turned off only in the shared configuration or next to the code, with the reason.
@@ -38,7 +39,7 @@ An urgent fix follows the same steps. It starts with a test or scenario that fai
 ## Publishing the API
 
 - The version that passed the checks is the one published; it is not built again.
-- Database migrations run first. They only add; removing a column or table waits until no running API or installed app needs it.
+- Database migrations run first. A migration that reached `main` is never edited, which CI checks, so an empty database and one with the previous schema go through the same steps. They only add; removing a column or table waits until no running API or installed app needs it.
 - The new version is started without receiving requests, checked, and only then receives them. If the check fails, the previous version stays in use.
 - Going back means sending requests to the previous version. The database is not rolled back.
 - GitHub reaches Google Cloud with short-lived credentials, valid only for `main`. No Google key is stored in GitHub.

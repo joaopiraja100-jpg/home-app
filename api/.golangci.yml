@@ -1,0 +1,78 @@
+version: "2"
+linters:
+  # Added to the ones golangci-lint turns on by default.
+  enable:
+    - bodyclose
+    - depguard
+    - errorlint
+    - exhaustive
+    - gosec
+    - misspell
+    - noctx
+    - revive
+    - unconvert
+    - varnamelen
+  settings:
+    depguard:
+      rules:
+        # What each part may use. Everything else is refused, so a new dependency is a decision.
+        # See docs/code-structure.md.
+        rules-of-tasks:
+          list-mode: strict
+          files: ["**/internal/tasks/**"]
+          allow:
+            - $gostd
+            - github.com/google/uuid
+            - ourhome.app/api/internal/tasks
+          deny: &tools
+            - pkg: database/sql
+              desc: Only internal/adapters/postgres knows the database.
+            - pkg: net/http
+              desc: Only internal/adapters/httpapi knows HTTP.
+            - pkg: encoding/json
+              desc: Only internal/adapters/httpapi knows JSON.
+        rules-of-homes:
+          list-mode: strict
+          files: ["**/internal/homes/**"]
+          allow:
+            - $gostd
+            - github.com/google/uuid
+            - ourhome.app/api/internal/homes
+            - ourhome.app/api/internal/tasks$
+          deny: *tools
+        http:
+          files: ["**/internal/adapters/httpapi/**"]
+          deny:
+            - pkg: ourhome.app/api/internal/adapters/postgres
+              desc: Use the interface that sits beside the rules.
+            - pkg: github.com/jackc/pgx
+              desc: Only internal/adapters/postgres knows the database.
+        postgres:
+          files: ["**/internal/adapters/postgres/**"]
+          deny:
+            - pkg: ourhome.app/api/internal/adapters/httpapi
+              desc: The database does not know who is asking.
+            - pkg: net/http
+              desc: Only internal/adapters/httpapi knows HTTP.
+    varnamelen:
+      # A short name used beyond the next line needs to be in the list.
+      max-distance: 1
+      check-receiver: true
+      check-return: true
+      check-type-param: true
+      ignore-names: [ctx, err, id, t, m]
+    revive:
+      rules:
+        - name: context-as-argument
+        - name: exported
+        - name: unused-parameter
+        - name: unused-receiver
+        - name: error-strings
+        - name: indent-error-flow
+  exclusions:
+    generated: strict
+formatters:
+  enable: [gofumpt, goimports]
+  settings:
+    goimports:
+      local-prefixes: [ourhome.app]
