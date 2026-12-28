@@ -7,11 +7,11 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.ourhome.tasks.Category
-import app.ourhome.tasks.TaskRepository
+import app.ourhome.tasks.usecases.AddRoutine
 import kotlinx.coroutines.launch
 
 class NewRoutineViewModel(
-    private val repository: TaskRepository,
+    private val addRoutine: AddRoutine,
 ) : ViewModel() {
     val name = TextFieldState()
     var category by mutableStateOf(Category.HOME)
@@ -25,7 +25,7 @@ class NewRoutineViewModel(
         if (name.text.isBlank() || saving) return
         saving = true
         viewModelScope.launch {
-            repository.addRoutineForToday(name.text.trim().toString(), category)
+            addRoutine(name.text.trim().toString(), category)
             onSaved()
         }
     }

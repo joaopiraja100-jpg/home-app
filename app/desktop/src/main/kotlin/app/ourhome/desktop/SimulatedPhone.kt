@@ -60,6 +60,9 @@ class SimulatedPhone internal constructor(
     private var running by mutableStateOf<OpenApp?>(null)
     private var screenshotCount = 0
 
+    /** What the phone keeps, for a result that no screen shows yet. */
+    val database get() = checkNotNull(running) { "The app is closed" }.dependencies.database
+
     init {
         openApp()
         ui.setContent {
@@ -108,6 +111,13 @@ class SimulatedPhone internal constructor(
             ui.onNodeWithContentDescription(description).isDisplayed()
         }
         touch(ui.onNodeWithContentDescription(description))
+    }
+
+    /** Two taps so fast that the screen has no time to change between them. */
+    fun doubleTapControl(description: String) {
+        ui.waitForIdle()
+        val control = ui.onNodeWithContentDescription(description)
+        ui.runOnUiThread { repeat(2) { control.performClick() } }
     }
 
     fun type(text: String) = ui.onNode(hasSetTextAction()).performTextInput(text)

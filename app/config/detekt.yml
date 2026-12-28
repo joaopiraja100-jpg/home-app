@@ -6,6 +6,19 @@ naming:
     # Compose code names composition locals and design values like types.
     propertyPattern: '[A-Za-z][A-Za-z0-9]*'
 style:
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'androidx.room.*'
+        reason: 'Only data/ and database/ know the database. See docs/code-structure.md.'
+      - value: 'androidx.sqlite.*'
+        reason: 'Only data/ and database/ know the database. See docs/code-structure.md.'
+      - value: 'app.ourhome.database.*'
+        reason: 'Only what connects the parts chooses the database. See docs/code-structure.md.'
+      - value: 'app.ourhome.*.data.*'
+        reason: 'Use the interface that sits beside the rules. See docs/code-structure.md.'
+    # The adapters, and what connects the parts.
+    excludes: ['**/data/**', '**/database/**', '**/App.kt', '**/AppDependencies.kt', '**/HomeApplication.kt', '**/desktop/Database.kt']
   MaxLineLength:
     # ktlint checks it, with the limit in .editorconfig.
     active: false

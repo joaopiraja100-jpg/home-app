@@ -8,7 +8,6 @@ import app.ourhome.tasks.Category
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/** For now a routine happens once, on [date]. */
 @Entity(tableName = "routine", indices = [Index("date")])
 data class RoutineEntity(
     @PrimaryKey val id: String,
@@ -18,7 +17,6 @@ data class RoutineEntity(
     val createdAt: Instant,
 )
 
-/** Undoing keeps the row, so the other phone can learn about it. */
 @Entity(
     tableName = "completion",
     foreignKeys = [ForeignKey(RoutineEntity::class, parentColumns = ["id"], childColumns = ["routineId"])],

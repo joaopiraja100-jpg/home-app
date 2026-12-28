@@ -3,7 +3,10 @@ package app.ourhome.tasks.screens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.ourhome.tasks.Task
-import app.ourhome.tasks.TaskRepository
+import app.ourhome.tasks.usecases.CompleteTask
+import app.ourhome.tasks.usecases.GetToday
+import app.ourhome.tasks.usecases.ObserveTasks
+import app.ourhome.tasks.usecases.UndoCompletion
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,24 +26,27 @@ data class TodayState(
 }
 
 class TodayViewModel(
-    private val repository: TaskRepository,
+    private val getToday: GetToday,
+    private val observeTasks: ObserveTasks,
+    private val completeTask: CompleteTask,
+    private val undoCompletion: UndoCompletion,
 ) : ViewModel() {
-    private val date = MutableStateFlow(repository.today())
+    private val date = MutableStateFlow(getToday())
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<TodayState> =
         date
-            .flatMapLatest { day -> repository.tasksOn(day).map { TodayState(day, it) } }
+            .flatMapLatest { day -> observeTasks(day).map { TodayState(day, it) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), TodayState(date.value, tasks = null))
 
     /** The app may have been open since yesterday. */
     fun refreshDate() {
-        date.value = repository.today()
+        date.value = getToday()
     }
 
     fun toggle(task: Task) {
         viewModelScope.launch {
-            if (task.completedAt == null) repository.complete(task) else repository.undoCompletion(task)
+            if (task.completedAt == null) completeTask(task) else undoCompletion(task)
         }
     }
 }

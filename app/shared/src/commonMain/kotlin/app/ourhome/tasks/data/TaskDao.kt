@@ -4,55 +4,38 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
-import app.ourhome.tasks.Category
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
-import kotlin.time.Instant
-
-data class TaskRow(
-    val routineId: String,
-    val name: String,
-    val category: Category,
-    val completedAt: Instant?,
-)
 
 @Dao
 abstract class TaskDao {
-    // The completion marked first is the one that counts (ADR 0002).
     @Query(
         """
-        SELECT r.id AS routineId, r.name, r.category,
-            (SELECT MIN(c.markedAt) FROM completion c
-             WHERE c.routineId = r.id AND c.taskDate = r.date AND c.undoneAt IS NULL) AS completedAt
-        FROM routine r
-        WHERE r.date = :date
-        ORDER BY r.createdAt, r.id
+        SELECT * FROM routine
+        LEFT JOIN completion ON completion.routineId = routine.id AND completion.taskDate = :date
+        WHERE routine.date = :date
+        ORDER BY routine.createdAt, routine.id
         """,
     )
-    abstract fun tasksOn(date: LocalDate): Flow<List<TaskRow>>
+    abstract fun routinesOn(date: LocalDate): Flow<Map<RoutineEntity, List<CompletionEntity>>>
 
     @Insert
     abstract suspend fun insert(routine: RoutineEntity)
 
-    /** Does nothing when the task is already completed, so a double tap records it once. */
     @Transaction
-    open suspend fun complete(completion: CompletionEntity) {
-        if (!isCompleted(completion.routineId, completion.taskDate)) insert(completion)
-    }
-
-    @Query("UPDATE completion SET undoneAt = :at WHERE routineId = :routineId AND taskDate = :date AND undoneAt IS NULL")
-    abstract suspend fun undoCompletion(
+    open suspend fun changeCompletions(
         routineId: String,
         date: LocalDate,
-        at: Instant,
-    )
+        change: (List<CompletionEntity>) -> List<CompletionEntity>,
+    ) = save(change(completions(routineId, date)))
 
-    @Query("SELECT EXISTS(SELECT 1 FROM completion WHERE routineId = :routineId AND taskDate = :date AND undoneAt IS NULL)")
-    protected abstract suspend fun isCompleted(
+    @Query("SELECT * FROM completion WHERE routineId = :routineId AND taskDate = :date")
+    protected abstract suspend fun completions(
         routineId: String,
         date: LocalDate,
-    ): Boolean
+    ): List<CompletionEntity>
 
-    @Insert
-    protected abstract suspend fun insert(completion: CompletionEntity)
+    @Upsert
+    protected abstract suspend fun save(completions: List<CompletionEntity>)
 }

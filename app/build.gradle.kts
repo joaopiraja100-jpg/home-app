@@ -38,6 +38,7 @@ tasks.register("checkAll") {
         ":android:detekt",
         ":desktop:detekt",
         ":shared:checkStrings",
+        ":shared:checkUseCases",
         ":shared:jvmTest",
         ":shared:koverVerify",
         ":shared:koverLog",
