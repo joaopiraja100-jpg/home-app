@@ -7,11 +7,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.ourhome.design.HomeTheme
-import app.ourhome.routines.NewRoutineScreen
-import app.ourhome.routines.NewRoutineViewModel
 import app.ourhome.tasks.TaskRepository
-import app.ourhome.today.TodayScreen
-import app.ourhome.today.TodayViewModel
+import app.ourhome.tasks.screens.NewRoutineScreen
+import app.ourhome.tasks.screens.NewRoutineViewModel
+import app.ourhome.tasks.screens.TodayScreen
+import app.ourhome.tasks.screens.TodayViewModel
 
 private const val TODAY = "today"
 private const val NEW_ROUTINE = "new-routine"

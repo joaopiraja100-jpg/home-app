@@ -1,6 +1,6 @@
 package app.ourhome
 
-import app.ourhome.data.HomeDatabase
+import app.ourhome.database.HomeDatabase
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 

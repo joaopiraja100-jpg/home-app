@@ -1,4 +1,4 @@
-package app.ourhome.routines
+package app.ourhome.tasks.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +25,6 @@ import app.ourhome.design.HomeType
 import app.ourhome.design.LabelledField
 import app.ourhome.design.MainButton
 import app.ourhome.design.TopBar
-import app.ourhome.design.look
 import app.ourhome.resources.Res
 import app.ourhome.resources.routine_name
 import app.ourhome.resources.routine_name_example

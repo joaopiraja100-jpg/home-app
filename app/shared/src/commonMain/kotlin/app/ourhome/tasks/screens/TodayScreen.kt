@@ -1,4 +1,4 @@
-package app.ourhome.today
+package app.ourhome.tasks.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -33,8 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ourhome.design.AccentButton
-import app.ourhome.design.CategoryIcon
-import app.ourhome.design.CompletionControl
 import app.ourhome.design.HomeColors
 import app.ourhome.design.HomeType
 import app.ourhome.design.minTouch

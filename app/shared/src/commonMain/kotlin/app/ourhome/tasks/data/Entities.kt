@@ -1,10 +1,9 @@
-package app.ourhome.data
+package app.ourhome.tasks.data
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import androidx.room.TypeConverter
 import app.ourhome.tasks.Category
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
@@ -32,13 +31,3 @@ data class CompletionEntity(
     val markedAt: Instant,
     val undoneAt: Instant?,
 )
-
-class Converters {
-    @TypeConverter fun dateToText(date: LocalDate): String = date.toString()
-
-    @TypeConverter fun textToDate(text: String): LocalDate = LocalDate.parse(text)
-
-    @TypeConverter fun instantToMillis(instant: Instant?): Long? = instant?.toEpochMilliseconds()
-
-    @TypeConverter fun millisToInstant(millis: Long?): Instant? = millis?.let(Instant::fromEpochMilliseconds)
-}

@@ -1,8 +1,8 @@
 package app.ourhome.desktop
 
 import androidx.room.Room
-import app.ourhome.data.HomeDatabase
-import app.ourhome.data.open
+import app.ourhome.database.HomeDatabase
+import app.ourhome.database.open
 import kotlinx.coroutines.Dispatchers
 import java.nio.file.Path
 import kotlin.io.path.createDirectories

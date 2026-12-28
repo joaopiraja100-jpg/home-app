@@ -1,8 +1,8 @@
 package app.ourhome.tasks
 
-import app.ourhome.data.CompletionEntity
-import app.ourhome.data.RoutineEntity
-import app.ourhome.data.TaskDao
+import app.ourhome.tasks.data.CompletionEntity
+import app.ourhome.tasks.data.RoutineEntity
+import app.ourhome.tasks.data.TaskDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate

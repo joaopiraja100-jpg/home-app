@@ -44,8 +44,20 @@ New behaviour that can fail out of sight, such as sync, reminders and background
 
 - Read `docs/initial-decisions.md` for scope, rules and architecture.
 - Read `docs/design.md` before building any screen.
+- Read `docs/code-structure.md` before adding a file or a folder.
 
 ## Agent skills
+
+### Which skill to use
+
+| When | Skill |
+|---|---|
+| Building a ticket | `implement`, with `tdd` |
+| Deciding folders, modules or what a module offers to the others | `codebase-design`, before writing the code |
+| A term is new or unclear, or a decision is hard to reverse | `domain-modeling`, updating `GLOSSARY.md` or `docs/adr/` |
+| A bug whose cause is not obvious | `diagnosing-bugs` |
+| Before asking for the maintainer's review | `code-review`, then `pr` |
+| After several tickets, or when changes start to feel scattered | suggest `improve-codebase-architecture` to the maintainer |
 
 ### Issue tracker
 

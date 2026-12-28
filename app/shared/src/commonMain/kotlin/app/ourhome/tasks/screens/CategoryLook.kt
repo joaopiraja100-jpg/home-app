@@ -1,4 +1,4 @@
-package app.ourhome.design
+package app.ourhome.tasks.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

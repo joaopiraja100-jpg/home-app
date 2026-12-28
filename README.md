@@ -4,6 +4,7 @@ A personal app for organising a shared home: tasks, shopping, plants and pets.
 
 - [Initial decisions](docs/initial-decisions.md)
 - [Design](docs/design.md)
+- [Code structure](docs/code-structure.md)
 - [Testing](docs/testing.md)
 - [Delivery: CI, releases and the public repository](docs/delivery.md)
 - [Logs and telemetry](docs/observability.md)
