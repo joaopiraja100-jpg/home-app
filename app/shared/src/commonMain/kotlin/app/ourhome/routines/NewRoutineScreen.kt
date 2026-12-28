@@ -25,7 +25,7 @@ import app.ourhome.design.HomeType
 import app.ourhome.design.LabelledField
 import app.ourhome.design.MainButton
 import app.ourhome.design.TopBar
-import app.ourhome.design.label
+import app.ourhome.design.look
 import app.ourhome.resources.Res
 import app.ourhome.resources.routine_name
 import app.ourhome.resources.routine_name_example
@@ -89,7 +89,7 @@ private fun CategoryChoice(
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Category.entries.forEach { category ->
-                Chip(stringResource(category.label), selected = category == chosen, onClick = { onChoose(category) })
+                Chip(stringResource(category.look.label), selected = category == chosen, onClick = { onChoose(category) })
             }
         }
     }

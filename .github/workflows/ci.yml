@@ -23,12 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
       - id: paths
+        env:
+          # Before a push, main was here. In a pull request it is the first parent of the merge.
+          PUSHED_FROM: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
         run: |
-          # The first parent is main, both for a pull request and after a merge.
-          git diff --name-only HEAD^1 HEAD > changed.txt
+          if [ "$EVENT" = push ]; then base="$PUSHED_FROM"; else base=HEAD^1; fi
+          git diff --name-only "$base" HEAD > changed.txt
           cat changed.txt
           changed() { if grep -qE "$1" changed.txt; then echo true; else echo false; fi; }
           {

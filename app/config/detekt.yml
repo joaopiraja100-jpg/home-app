@@ -13,6 +13,7 @@ style:
     # Sizes and colours are the design itself, written where they are used.
     excludes: ['**/design/**', '**/today/**', '**/routines/**', '**/desktop/**']
 complexity:
+  # A screen is one long description, with a parameter for each thing it shows or reports.
   LongMethod:
     ignoreAnnotated: ['Composable']
   LongParameterList:

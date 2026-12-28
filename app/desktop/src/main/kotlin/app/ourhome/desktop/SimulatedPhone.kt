@@ -165,8 +165,11 @@ fun onAPhone(
     try {
         runSkikoComposeUiTest(size = Size(WIDTH * DENSITY, HEIGHT * DENSITY), density = Density(DENSITY)) {
             val phone = SimulatedPhone(this, screenshots)
-            phone.actions()
-            phone.discard()
+            try {
+                phone.actions()
+            } finally {
+                phone.discard()
+            }
         }
     } finally {
         Locale.setDefault(before)

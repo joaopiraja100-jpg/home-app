@@ -25,7 +25,7 @@ class NewRoutineViewModel(
         if (name.text.isBlank() || saving) return
         saving = true
         viewModelScope.launch {
-            repository.addForToday(name.text.trim().toString(), category)
+            repository.addRoutineForToday(name.text.trim().toString(), category)
             onSaved()
         }
     }

@@ -25,28 +25,41 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private class CategoryLook(
+class CategoryLook(
+    val label: StringResource,
     val icon: DrawableResource,
     val background: Color,
     val tint: Color,
 )
 
-private val Category.look: CategoryLook
+val Category.look: CategoryLook
     get() =
         when (this) {
-            Category.HOME -> CategoryLook(Res.drawable.ic_category_home, Color(0xFFDCE9F2), Color(0xFF2F6C8F))
-            Category.PLANTS -> CategoryLook(Res.drawable.ic_category_plants, Color(0xFFDDF0E3), Color(0xFF2B7A4B))
-            Category.PETS -> CategoryLook(Res.drawable.ic_category_pets, Color(0xFFFFE6CC), Color(0xFFA84E12))
-            Category.PERSONAL -> CategoryLook(Res.drawable.ic_category_personal, Color(0xFFEFE3F3), Color(0xFF7A3F8C))
-        }
+            Category.HOME -> {
+                CategoryLook(Res.string.category_home, Res.drawable.ic_category_home, Color(0xFFDCE9F2), Color(0xFF2F6C8F))
+            }
 
-val Category.label: StringResource
-    get() =
-        when (this) {
-            Category.HOME -> Res.string.category_home
-            Category.PLANTS -> Res.string.category_plants
-            Category.PETS -> Res.string.category_pets
-            Category.PERSONAL -> Res.string.category_personal
+            Category.PLANTS -> {
+                CategoryLook(
+                    Res.string.category_plants,
+                    Res.drawable.ic_category_plants,
+                    Color(0xFFDDF0E3),
+                    Color(0xFF2B7A4B),
+                )
+            }
+
+            Category.PETS -> {
+                CategoryLook(Res.string.category_pets, Res.drawable.ic_category_pets, Color(0xFFFFE6CC), Color(0xFFA84E12))
+            }
+
+            Category.PERSONAL -> {
+                CategoryLook(
+                    Res.string.category_personal,
+                    Res.drawable.ic_category_personal,
+                    Color(0xFFEFE3F3),
+                    Color(0xFF7A3F8C),
+                )
+            }
         }
 
 @Composable
@@ -55,7 +68,7 @@ fun CategoryIcon(category: Category) {
     Box(Modifier.size(38.dp).background(look.background, CircleShape), contentAlignment = Alignment.Center) {
         Icon(
             painterResource(look.icon),
-            contentDescription = stringResource(category.label),
+            contentDescription = stringResource(look.label),
             modifier = Modifier.size(22.dp),
             tint = look.tint,
         )

@@ -32,7 +32,7 @@ class TaskRepository(
             }
         }
 
-    suspend fun addForToday(
+    suspend fun addRoutineForToday(
         name: String,
         category: Category,
     ) = dao.insert(

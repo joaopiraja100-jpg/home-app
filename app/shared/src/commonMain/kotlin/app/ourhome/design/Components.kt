@@ -47,7 +47,7 @@ import app.ourhome.resources.ic_back
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val minTouch = 44.dp
+internal val minTouch = 44.dp
 private val fieldShape = RoundedCornerShape(12.dp)
 private val buttonShape = RoundedCornerShape(14.dp)
 

@@ -13,8 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -36,6 +37,7 @@ import app.ourhome.design.CategoryIcon
 import app.ourhome.design.CompletionControl
 import app.ourhome.design.HomeColors
 import app.ourhome.design.HomeType
+import app.ourhome.design.minTouch
 import app.ourhome.resources.Res
 import app.ourhome.resources.months
 import app.ourhome.resources.task_complete
@@ -69,19 +71,23 @@ fun TodayScreen(
         viewModel.refreshDate()
         onPauseOrDispose { }
     }
-    LazyColumn(Modifier.fillMaxSize().background(HomeColors.surface)) {
-        item { Header(state.date) }
-        item { Summary(state, onAdd) }
-        items(state.tasks.orEmpty(), key = { it.routineId }) { task ->
-            TaskRow(task, onToggle = { viewModel.toggle(task) })
+    Column(Modifier.fillMaxSize().background(HomeColors.surface)) {
+        // Stays when the header scrolls away: the clock and the battery are always light.
+        Box(Modifier.fillMaxWidth().background(HomeColors.primary).windowInsetsTopHeight(WindowInsets.statusBars))
+        LazyColumn(Modifier.weight(1f)) {
+            item { Header(state.date) }
+            item { Summary(state, onAdd) }
+            items(state.tasks.orEmpty(), key = { it.routineId }) { task ->
+                TaskRow(task, onToggle = { viewModel.toggle(task) })
+            }
+            item { Box(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
         }
-        item { Box(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
     }
 }
 
 @Composable
 private fun Header(date: LocalDate) {
-    Box(Modifier.fillMaxWidth().background(HomeColors.primary).statusBarsPadding()) {
+    Box(Modifier.fillMaxWidth().background(HomeColors.primary)) {
         Image(
             painterResource(Res.drawable.window_sunset),
             contentDescription = stringResource(Res.string.today_window),
@@ -109,7 +115,7 @@ private fun Summary(
     onAdd: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 2.dp).heightIn(min = 44.dp),
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 2.dp).heightIn(min = minTouch),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

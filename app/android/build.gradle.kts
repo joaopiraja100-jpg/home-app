@@ -20,7 +20,7 @@ android {
 
     lint {
         warningsAsErrors = true
-        // Dependabot proposes updates, so a new library release must not break the build.
+        // These fail when a library publishes a new version, with no change on our side. Updates come from Dependabot (#18).
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 }

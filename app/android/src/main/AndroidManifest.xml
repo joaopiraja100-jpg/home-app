@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        The app's own sync restores the data, so Android must not copy it to another phone.
+        The data belongs to the home and reaches a new phone through the app's own sync (ADR 0002), not through Android's copy.
         Older versions of Android ignore the attributes they do not know.
     -->
     <application

@@ -18,6 +18,9 @@ The approved direction is an illustrated window with the home's pets and plants.
 | Accent button | `#FFE2B4` |
 | Window sill and shelves | `#F6C98B` |
 | Neutral chip | `#E3ECEA` |
+| Outline of fields and empty controls | `#7C9694` |
+| Completed task | `#2B7A4B` |
+| Error text | `#B3361E` |
 
 ## Categories
 
