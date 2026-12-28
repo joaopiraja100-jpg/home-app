@@ -22,6 +22,8 @@ app/shared/src/commonMain/kotlin/app/ourhome/
 - **A repository hides work.** It decides identifiers, times and what a double tap means, so a screen only says what the person did. If a new function would only pass a call along, it does not belong there.
 - **Something moves to `design/` when a second subject needs it,** not before.
 
+`android/` and `desktop/` hold only what differs between them. Tests go through the screens, as in [testing](testing.md), so moving code does not change them.
+
 ## When to create an interface
 
 Our rules do not depend on tools that are outside our control and may be replaced. Create an interface when one of these is true:
@@ -38,7 +40,5 @@ The interface:
 Do not create one between two modules of ours that have a single implementation, for code without rules, such as screens and what connects the parts, or for basic types such as dates and IDs.
 
 `TaskRepository` does not follow this yet: it uses Room directly. It changes with the sync, in issue 3, which brings the first rules that need protecting.
-
-`android/` and `desktop/` hold only what differs between them. Tests go through the screens, as in [testing](testing.md), so moving code does not change them.
 
 This is easy to change, so it is not an ADR. When a rule gets in the way, change it here in the same pull request.
