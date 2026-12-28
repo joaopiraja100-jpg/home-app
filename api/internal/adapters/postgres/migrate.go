@@ -1,4 +1,8 @@
+// Package postgres has what every subject shares in PostgreSQL: the tables and how errors reach the logs.
+// Each subject has a folder of its own, with its SQL. Nothing outside this folder knows SQL.
 package postgres
+
+//go:generate go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.32.0 generate
 
 import (
 	"context"

@@ -8,10 +8,10 @@ cd "$(dirname "$0")"
 step() { printf '\n== %s\n' "$1"; }
 
 step "Generated code is up to date"
-generated=(internal/adapters/httpapi/contract/contract.gen.go internal/adapters/postgres/queries/*.go)
-before=$(sha256sum "${generated[@]}")
+generated() { sha256sum internal/adapters/httpapi/contract/contract.gen.go internal/adapters/postgres/*/queries/*.go; }
+before=$(generated)
 go generate ./...
-if [ "$before" != "$(sha256sum internal/adapters/httpapi/contract/contract.gen.go internal/adapters/postgres/queries/*.go)" ]; then
+if [ "$before" != "$(generated)" ]; then
   echo "The contract or the SQL changed. The code was generated again: commit it."
   exit 1
 fi

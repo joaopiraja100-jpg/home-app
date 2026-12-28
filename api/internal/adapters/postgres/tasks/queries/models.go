@@ -10,13 +10,6 @@ import (
 	"github.com/google/uuid"
 )
 
-type AppliedChange struct {
-	HomeID    uuid.UUID
-	ID        uuid.UUID
-	PersonID  uuid.UUID
-	AppliedAt time.Time
-}
-
 type Completion struct {
 	HomeID      uuid.UUID
 	ID          uuid.UUID
@@ -26,21 +19,6 @@ type Completion struct {
 	CompletedBy uuid.UUID
 	UndoneAt    *time.Time
 	Version     int64
-}
-
-type Home struct {
-	ID      uuid.UUID
-	Version int64
-}
-
-type Member struct {
-	PersonID uuid.UUID
-	HomeID   uuid.UUID
-}
-
-type Person struct {
-	ID   uuid.UUID
-	Name string
 }
 
 type Routine struct {

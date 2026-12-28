@@ -35,11 +35,13 @@ api/
 │   └── adapters/
 │       ├── httpapi/             # answers the routes, checks the login, writes the logs
 │       │   └── contract/        # generated from the contract
-│       └── postgres/            # tables (migrations/), SQL (queries/) and what implements the interfaces
+│       └── postgres/            # what every subject shares, such as the tables (migrations/)
+│           ├── tasks/           # implements tasks.Repository, with its SQL (queries/)
+│           └── homes/           # implements the interfaces of homes/, and opens the transaction
 └── test/                        # requests to the whole API, with a real database
 ```
 
-The adapters have a folder of their own because one serves every subject: a change to a routine and the record that it was applied are saved in the same transaction. In the app, each subject has its own `data/`.
+The tools have a folder of their own, `adapters/`, and inside `postgres/` each subject has its own, as `data/` in the app. Only `homes/` knows the others: it opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject is a new folder and a few lines there. `migrations/` is shared because tables point to each other and are created in order.
 
 `homes.Apply` surrounds every use case that changes something, so checking who is asking, and applying each change once, is written in one place. See [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md) and [ADR 0005](adr/0005-rules-apart-from-database-and-http.md).
 
@@ -48,7 +50,7 @@ httpapi -> homes.Apply -> use case -> tasks.Repository <- postgres
            (rules)        (rules)     (interface)         (adapter)
 ```
 
-A new route starts in `contract/openapi.yaml` and a new table or query in `postgres/`. `go generate ./...` then writes the code that nobody edits.
+A new route starts in `contract/openapi.yaml` and a new query in the folder of its subject inside `postgres/`, with new tables in `migrations/`. `go generate ./...` then writes the code that nobody edits.
 
 ## Rules
 
@@ -85,7 +87,7 @@ Write names in full: `repository`, not `repo`; `completion`, not `c`. This appli
 
 `checkAll` fails when code outside `data/`, `database/` and what connects the parts imports the database, and when a use case does not have the shape above. Names are checked in review.
 
-`api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when one adapter imports the other, and when a name used across lines has one or two letters.
+`api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when HTTP and the database import each other, and when a name used across lines has one or two letters.
 
 ## When to create an interface
 

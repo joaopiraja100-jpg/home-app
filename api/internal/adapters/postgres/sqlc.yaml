@@ -1,23 +1,36 @@
 version: "2"
 sql:
-  - engine: postgresql
-    schema: migrations
-    queries: queries
+  # One for each subject. All of them know every table, because tables point to each other.
+  - schema: migrations
+    queries: tasks/queries
+    engine: postgresql
     gen:
       go:
         package: queries
-        out: queries
+        out: tasks/queries
         sql_package: pgx/v5
-        overrides:
-          - db_type: uuid
-            go_type: github.com/google/uuid.UUID
-          - db_type: date
-            go_type: time.Time
-          - db_type: timestamptz
-            go_type: time.Time
-          - db_type: timestamptz
-            nullable: true
-            go_type:
-              import: time
-              type: Time
-              pointer: true
+        omit_unused_structs: true
+  - schema: migrations
+    queries: homes/queries
+    engine: postgresql
+    gen:
+      go:
+        package: queries
+        out: homes/queries
+        sql_package: pgx/v5
+        omit_unused_structs: true
+overrides:
+  go:
+    overrides:
+      - db_type: uuid
+        go_type: github.com/google/uuid.UUID
+      - db_type: date
+        go_type: time.Time
+      - db_type: timestamptz
+        go_type: time.Time
+      - db_type: timestamptz
+        nullable: true
+        go_type:
+          import: time
+          type: Time
+          pointer: true

@@ -30,6 +30,7 @@ import (
 
 	"ourhome.app/api/internal/adapters/httpapi"
 	"ourhome.app/api/internal/adapters/postgres"
+	"ourhome.app/api/internal/adapters/postgres/homes"
 )
 
 const issuer = "https://identity.test"
@@ -99,7 +100,7 @@ func runWithAPI(m *testing.M) (int, error) {
 	identityProvider := httptest.NewServer(http.HandlerFunc(publicKeys))
 	defer identityProvider.Close()
 	handler, err := httpapi.NewHandler(
-		postgres.Homes{Database: database},
+		homes.Homes{Database: database},
 		httpapi.Identity{Issuer: issuer, KeysURL: identityProvider.URL},
 		slog.New(slog.NewJSONHandler(logs, nil)),
 	)

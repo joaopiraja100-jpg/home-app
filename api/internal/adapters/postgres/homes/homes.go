@@ -1,7 +1,6 @@
-// Package postgres keeps the homes in PostgreSQL. It is the only code that knows SQL.
-package postgres
-
-//go:generate go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.32.0 generate
+// Package homes keeps in PostgreSQL who belongs to each home, its version and the changes it already applied.
+// It opens the transaction that each subject works in.
+package homes
 
 import (
 	"context"
@@ -10,7 +9,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"ourhome.app/api/internal/adapters/postgres/queries"
+	"ourhome.app/api/internal/adapters/postgres"
+	"ourhome.app/api/internal/adapters/postgres/homes/queries"
+	"ourhome.app/api/internal/adapters/postgres/tasks"
 	"ourhome.app/api/internal/homes"
 )
 
@@ -21,28 +22,28 @@ type Homes struct {
 
 var _ homes.Homes = Homes{}
 
-// home is one home inside a transaction. Its rows are saved with the version that this change gave the home.
+// home is one home inside a transaction. A new subject adds its repository here.
 type home struct {
+	tasks.Repository
 	queries *queries.Queries
 	id      uuid.UUID
-	version int64
 }
 
 // IsMember says whether the person belongs to the home.
 func (all Homes) IsMember(ctx context.Context, personID, homeID uuid.UUID) (bool, error) {
 	member, err := queries.New(all.Database).IsMember(ctx, queries.IsMemberParams{PersonID: personID, HomeID: homeID})
-	return member, withoutContent(err)
+	return member, postgres.WithoutContent(err)
 }
 
 // Change updates the home's row first, which makes other changes to the same home wait for this one.
 func (all Homes) Change(ctx context.Context, homeID uuid.UUID, work func(homes.Home) error) error {
-	return withoutContent(pgx.BeginFunc(ctx, all.Database, func(transaction pgx.Tx) error {
+	return postgres.WithoutContent(pgx.BeginFunc(ctx, all.Database, func(transaction pgx.Tx) error {
 		statements := queries.New(transaction)
 		version, err := statements.NextVersion(ctx, homeID)
 		if err != nil {
 			return err
 		}
-		return work(home{statements, homeID, version})
+		return work(home{tasks.NewRepository(transaction, homeID, version), statements, homeID})
 	}))
 }
 
@@ -63,23 +64,13 @@ func (all Homes) ChangedAfter(ctx context.Context, homeID uuid.UUID, cursor int6
 		for _, row := range people {
 			changed.People = append(changed.People, homes.Person{ID: row.ID, Name: row.Name})
 		}
-		routines, err := statements.RoutinesAfter(ctx, queries.RoutinesAfterParams{HomeID: homeID, Cursor: cursor})
-		if err != nil {
+		if changed.Routines, err = tasks.RoutinesAfter(ctx, transaction, homeID, cursor); err != nil {
 			return err
 		}
-		for _, row := range routines {
-			changed.Routines = append(changed.Routines, toRoutine(row))
-		}
-		completions, err := statements.CompletionsAfter(ctx, queries.CompletionsAfterParams{HomeID: homeID, Cursor: cursor})
-		if err != nil {
-			return err
-		}
-		for _, row := range completions {
-			changed.Completions = append(changed.Completions, toCompletion(row))
-		}
-		return nil
+		changed.Completions, err = tasks.CompletionsAfter(ctx, transaction, homeID, cursor)
+		return err
 	})
-	return changed, withoutContent(err)
+	return changed, postgres.WithoutContent(err)
 }
 
 func (home home) WasApplied(ctx context.Context, changeID uuid.UUID) (bool, error) {

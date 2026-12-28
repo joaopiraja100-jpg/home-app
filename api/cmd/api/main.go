@@ -25,6 +25,7 @@ import (
 
 	"ourhome.app/api/internal/adapters/httpapi"
 	"ourhome.app/api/internal/adapters/postgres"
+	"ourhome.app/api/internal/adapters/postgres/homes"
 )
 
 func main() {
@@ -75,7 +76,7 @@ func serve(ctx context.Context, logger *slog.Logger, database *pgxpool.Pool) err
 		return err
 	}
 	handler, err := httpapi.NewHandler(
-		postgres.Homes{Database: database}, httpapi.Identity{Issuer: issuer, KeysURL: keysURL}, logger,
+		homes.Homes{Database: database}, httpapi.Identity{Issuer: issuer, KeysURL: keysURL}, logger,
 	)
 	if err != nil {
 		return err
