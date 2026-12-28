@@ -62,7 +62,7 @@ func TestFailureKeepsNothingAndTheChangeCanBeSentAgain(t *testing.T) {
 	name := strings.ReplaceAll(key, "-", "")
 	run := func(statement string) {
 		t.Helper()
-		if _, err := database.Exec(context.Background(), statement); err != nil {
+		if _, err := pool.Exec(context.Background(), statement); err != nil {
 			t.Fatal(err)
 		}
 	}

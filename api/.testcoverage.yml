@@ -10,4 +10,4 @@ override:
 exclude:
   paths:
     - \.gen\.go$ # generated from the contract
-    - ^internal/adapters/postgres/[a-z]+/queries/ # generated from the SQL
+    - ^internal/[a-z]+/postgres/queries/ # generated from the SQL

@@ -23,9 +23,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"ourhome.app/api/internal/adapters/database"
 	"ourhome.app/api/internal/adapters/httpapi"
-	"ourhome.app/api/internal/adapters/postgres"
-	"ourhome.app/api/internal/adapters/postgres/homes"
+	"ourhome.app/api/internal/homes/postgres"
 )
 
 func main() {
@@ -40,17 +40,17 @@ func run(logger *slog.Logger, arguments []string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	database, err := connect(ctx)
+	pool, err := connect(ctx)
 	if err != nil {
 		return err
 	}
-	defer database.Close()
+	defer pool.Close()
 
 	switch {
 	case len(arguments) == 0:
-		return serve(ctx, logger, database)
+		return serve(ctx, logger, pool)
 	case len(arguments) == 1 && arguments[0] == "migrate":
-		return postgres.Migrate(ctx, database)
+		return database.Migrate(ctx, pool)
 	default:
 		return errors.New(`unknown command, use nothing or "migrate"`)
 	}
@@ -69,14 +69,14 @@ func connect(ctx context.Context) (*pgxpool.Pool, error) {
 	return pgxpool.NewWithConfig(ctx, config)
 }
 
-func serve(ctx context.Context, logger *slog.Logger, database *pgxpool.Pool) error {
+func serve(ctx context.Context, logger *slog.Logger, pool *pgxpool.Pool) error {
 	issuer, issuerErr := setting("IDENTITY_ISSUER")
 	keysURL, keysErr := setting("IDENTITY_KEYS_URL")
 	if err := errors.Join(issuerErr, keysErr); err != nil {
 		return err
 	}
 	handler, err := httpapi.NewHandler(
-		homes.Homes{Database: database}, httpapi.Identity{Issuer: issuer, KeysURL: keysURL}, logger,
+		postgres.Homes{Database: pool}, httpapi.Identity{Issuer: issuer, KeysURL: keysURL}, logger,
 	)
 	if err != nil {
 		return err

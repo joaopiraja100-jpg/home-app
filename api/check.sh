@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 step() { printf '\n== %s\n' "$1"; }
 
 step "Generated code is up to date"
-generated() { sha256sum internal/adapters/httpapi/contract/contract.gen.go internal/adapters/postgres/*/queries/*.go; }
+generated() { sha256sum internal/adapters/httpapi/contract/contract.gen.go internal/*/postgres/queries/*.go; }
 before=$(generated)
 go generate ./...
 if [ "$before" != "$(generated)" ]; then

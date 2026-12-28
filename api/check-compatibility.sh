@@ -4,7 +4,7 @@ set -euo pipefail
 base=$(git rev-parse --verify "$1^{commit}")
 cd "$(dirname "$0")"
 
-edited=$(git diff --name-only --no-renames --diff-filter=DMT "$base" HEAD -- internal/adapters/postgres/migrations)
+edited=$(git diff --name-only --no-renames --diff-filter=DMT "$base" HEAD -- internal/adapters/database/migrations)
 if [ -n "$edited" ]; then
   echo "A migration that was already used cannot change. Add a new one instead of editing:"
   echo "$edited"

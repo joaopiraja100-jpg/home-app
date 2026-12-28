@@ -1,6 +1,6 @@
-// Package postgres has what every subject shares in PostgreSQL: the tables and how errors reach the logs.
-// Each subject has a folder of its own, with its SQL. Nothing outside this folder knows SQL.
-package postgres
+// Package database has what every subject shares in PostgreSQL: the tables and how errors reach the logs.
+// The SQL of each subject is in its own postgres folder.
+package database
 
 //go:generate go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.32.0 generate
 
@@ -18,12 +18,12 @@ import (
 var migrations embed.FS
 
 // Migrate brings the tables to the version this code expects.
-func Migrate(ctx context.Context, database *pgxpool.Pool) error {
+func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	files, err := fs.Sub(migrations, "migrations")
 	if err != nil {
 		return err
 	}
-	provider, err := goose.NewProvider(goose.DialectPostgres, stdlib.OpenDBFromPool(database), files)
+	provider, err := goose.NewProvider(goose.DialectPostgres, stdlib.OpenDBFromPool(pool), files)
 	if err != nil {
 		return err
 	}

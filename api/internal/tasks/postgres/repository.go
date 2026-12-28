@@ -1,5 +1,5 @@
-// Package tasks keeps routines and completions in PostgreSQL.
-package tasks
+// Package postgres keeps routines and completions in PostgreSQL.
+package postgres
 
 import (
 	"context"
@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"ourhome.app/api/internal/adapters/postgres/tasks/queries"
 	"ourhome.app/api/internal/tasks"
+	"ourhome.app/api/internal/tasks/postgres/queries"
 )
 
 // Repository implements tasks.Repository for one home, inside the transaction of one change.

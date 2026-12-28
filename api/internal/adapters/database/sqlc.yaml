@@ -2,21 +2,21 @@ version: "2"
 sql:
   # One for each subject. All of them know every table, because tables point to each other.
   - schema: migrations
-    queries: tasks/queries
+    queries: ../../tasks/postgres/queries
     engine: postgresql
     gen:
       go:
         package: queries
-        out: tasks/queries
+        out: ../../tasks/postgres/queries
         sql_package: pgx/v5
         omit_unused_structs: true
   - schema: migrations
-    queries: homes/queries
+    queries: ../../homes/postgres/queries
     engine: postgresql
     gen:
       go:
         package: queries
-        out: homes/queries
+        out: ../../homes/postgres/queries
         sql_package: pgx/v5
         omit_unused_structs: true
 overrides:

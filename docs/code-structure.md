@@ -28,20 +28,22 @@ api/
 │   │   ├── routine.go, completion.go   # what the subject is
 │   │   ├── rejection.go         # why a change can never be applied
 │   │   ├── repository.go        # interface: what the rules need to keep
-│   │   └── usecases/            # the rules, one function for each action
+│   │   ├── usecases/            # the rules, one function for each action
+│   │   └── postgres/            # implements the interface, with the SQL of the subject (queries/)
 │   ├── homes/                   # who may see a home, each change once, and what changed
 │   │   ├── change.go, changed.go
-│   │   └── repository.go        # interfaces: every home, and one home while it is being changed
-│   └── adapters/
+│   │   ├── repository.go        # interfaces: every home, and one home while it is being changed
+│   │   └── postgres/            # implements the interfaces, and opens the transaction
+│   └── adapters/                # what serves every subject
 │       ├── httpapi/             # answers the routes, checks the login, writes the logs
 │       │   └── contract/        # generated from the contract
-│       └── postgres/            # what every subject shares, such as the tables (migrations/)
-│           ├── tasks/           # implements tasks.Repository, with its SQL (queries/)
-│           └── homes/           # implements the interfaces of homes/, and opens the transaction
+│       └── database/            # the tables (migrations/), made of the ones of every subject
 └── test/                        # requests to the whole API, with a real database
 ```
 
-The tools have a folder of their own, `adapters/`, and inside `postgres/` each subject has its own, as `data/` in the app. Only `homes/` knows the others: it opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject is a new folder and a few lines there. `migrations/` is shared because tables point to each other and are created in order.
+As in the app, a subject has everything about it in its folder: its `postgres/` is what `data/` is there, and `adapters/database/` is what `database/` is. `migrations/` is shared because tables point to each other and are created in order. `httpapi/` is shared because the contract is one file, and the login and the logs are the same for every route.
+
+Only `homes/` knows the other subjects. It opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject adds a few lines there.
 
 `homes.Apply` surrounds every use case that changes something, so checking who is asking, and applying each change once, is written in one place. See [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md) and [ADR 0005](adr/0005-rules-apart-from-database-and-http.md).
 
@@ -50,7 +52,7 @@ httpapi -> homes.Apply -> use case -> tasks.Repository <- postgres
            (rules)        (rules)     (interface)         (adapter)
 ```
 
-A new route starts in `contract/openapi.yaml` and a new query in the folder of its subject inside `postgres/`, with new tables in `migrations/`. `go generate ./...` then writes the code that nobody edits.
+A new route starts in `contract/openapi.yaml` and a new query in the `postgres/` folder of its subject, with new tables in `migrations/`. `go generate ./...` then writes the code that nobody edits.
 
 ## Rules
 
@@ -87,7 +89,7 @@ Write names in full: `repository`, not `repo`; `completion`, not `c`. This appli
 
 `checkAll` fails when code outside `data/`, `database/` and what connects the parts imports the database, and when a use case does not have the shape above. Names are checked in review.
 
-`api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when HTTP and the database import each other, and when a name used across lines has one or two letters.
+`api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when the code that knows HTTP imports a database, or the opposite, and when a name used across lines has one or two letters.
 
 ## When to create an interface
 

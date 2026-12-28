@@ -28,16 +28,16 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"ourhome.app/api/internal/adapters/database"
 	"ourhome.app/api/internal/adapters/httpapi"
-	"ourhome.app/api/internal/adapters/postgres"
-	"ourhome.app/api/internal/adapters/postgres/homes"
+	"ourhome.app/api/internal/homes/postgres"
 )
 
 const issuer = "https://identity.test"
 
 var (
 	address    string
-	database   *pgxpool.Pool
+	pool       *pgxpool.Pool
 	contract   routers.Router
 	signingKey *ecdsa.PrivateKey
 	logs       = &lockedBuffer{}
@@ -75,11 +75,11 @@ func runWithAPI(m *testing.M) (int, error) {
 		return 0, err
 	}
 	config.ConnConfig.Database = name
-	if database, err = pgxpool.NewWithConfig(ctx, config); err != nil {
+	if pool, err = pgxpool.NewWithConfig(ctx, config); err != nil {
 		return 0, err
 	}
-	defer database.Close()
-	if err := postgres.Migrate(ctx, database); err != nil {
+	defer pool.Close()
+	if err := database.Migrate(ctx, pool); err != nil {
 		return 0, err
 	}
 
@@ -100,7 +100,7 @@ func runWithAPI(m *testing.M) (int, error) {
 	identityProvider := httptest.NewServer(http.HandlerFunc(publicKeys))
 	defer identityProvider.Close()
 	handler, err := httpapi.NewHandler(
-		homes.Homes{Database: database},
+		postgres.Homes{Database: pool},
 		httpapi.Identity{Issuer: issuer, KeysURL: identityProvider.URL},
 		slog.New(slog.NewJSONHandler(logs, nil)),
 	)
@@ -153,7 +153,7 @@ func newHome(t *testing.T) home {
 		{"INSERT INTO person (id, name) VALUES ($1, 'Marina'), ($2, 'Caio')", []any{marina, caio}},
 		{"INSERT INTO member (person_id, home_id) VALUES ($1, $3), ($2, $3)", []any{marina, caio, id}},
 	} {
-		if _, err := database.Exec(ctx, statement.sql, statement.arguments...); err != nil {
+		if _, err := pool.Exec(ctx, statement.sql, statement.arguments...); err != nil {
 			t.Fatal(err)
 		}
 	}
