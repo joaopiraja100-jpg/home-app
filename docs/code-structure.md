@@ -59,10 +59,10 @@ api/
 │   │   └── postgres/            # implements the interface, with the SQL of the subject (queries/)
 │   ├── changes/                 # who may change a home, each change once, and what changed
 │   │   ├── change.go            # a change that arrives, and what changed in a home
-│   │   ├── unit_of_work.go      # interfaces: UnitOfWork, and the Repositories it gives
 │   │   ├── repository.go        # interfaces: which changes were applied (Repository), and what changed (Reader)
 │   │   ├── usecases/            # ApplyChange and GetChanges
 │   │   └── postgres/            # the version of each home, and the changes it already applied
+│   ├── unitofwork/              # interfaces: UnitOfWork, and the Repositories it gives
 │   └── adapters/                # what serves every subject
 │       ├── httpapi/             # answers the routes, checks the login, writes the logs
 │       │   └── contract/        # generated from the contract
@@ -70,9 +70,9 @@ api/
 └── test/                        # requests to the whole API, with a real database
 ```
 
-As in the app, a subject has everything about it in its folder: its `postgres/` is what `infrastructure/` is there, its root is what `domain/` is, and `adapters/database/` is what `database/` is. `migrations/` is shared because tables point to each other and are created in order. `UnitOfWork` and `Reader` are implemented there because they put together the `postgres/` of every subject, while their interfaces stay in `changes/`, with the rules that need them. `httpapi/` is shared because the contract is one file, and the login and the logs are the same for every route.
+As in the app, a subject has everything about it in its folder: its `postgres/` is what `infrastructure/` is there, its root is what `domain/` is, and `adapters/database/` is what `database/` is. `migrations/` is shared because tables point to each other and are created in order. `UnitOfWork` and `Reader` are implemented there because they put together the `postgres/` of every subject, while their interfaces stay with the rules: `Reader` in `changes/`, and `UnitOfWork` in `unitofwork/`. `httpapi/` is shared because the contract is one file, and the login and the logs are the same for every route.
 
-`changes/` is not a subject. It is what every subject goes through, and the only one of the rules that knows them all. It makes a change to a routine and the record that it was applied count together, and it tells what changed. A new subject adds a line to `Repositories` and its records to `HomeChanges`, and is connected to the database in `adapters/database/`.
+`changes/` is not a subject. It is what every subject goes through. It makes a change to a routine and the record that it was applied count together, and it tells what changed. Only `changes/` and `unitofwork/` know every subject, and no subject knows them. A new one adds a line to `Repositories` and its records to `HomeChanges`, and is connected to the database in `adapters/database/`.
 
 `UnitOfWork` and `Repositories` are two things because they last a different time. There is one `UnitOfWork`, for as long as the API runs, and its only function, `Run`, opens a transaction. The `Repositories` exist only while that transaction is open, and all of them work in it: everything is kept, or nothing. So no repository can be reached without a transaction.
 

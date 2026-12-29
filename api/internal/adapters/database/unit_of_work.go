@@ -13,17 +13,18 @@ import (
 	homespostgres "ourhome.app/api/internal/homes/postgres"
 	"ourhome.app/api/internal/tasks"
 	taskspostgres "ourhome.app/api/internal/tasks/postgres"
+	"ourhome.app/api/internal/unitofwork"
 )
 
-// UnitOfWork implements changes.UnitOfWork with a transaction.
+// UnitOfWork implements unitofwork.UnitOfWork with a transaction.
 type UnitOfWork struct {
 	Pool *pgxpool.Pool
 }
 
-var _ changes.UnitOfWork = UnitOfWork{}
+var _ unitofwork.UnitOfWork = UnitOfWork{}
 
 // Run takes the next version of the home first, which makes other changes to the same home wait for this one.
-func (unitOfWork UnitOfWork) Run(ctx context.Context, homeID uuid.UUID, work func(changes.Repositories) error) error {
+func (unitOfWork UnitOfWork) Run(ctx context.Context, homeID uuid.UUID, work func(unitofwork.Repositories) error) error {
 	return withoutContent(pgx.BeginFunc(ctx, unitOfWork.Pool, func(transaction pgx.Tx) error {
 		version, err := changespostgres.NextVersion(ctx, transaction, homeID)
 		if err != nil {

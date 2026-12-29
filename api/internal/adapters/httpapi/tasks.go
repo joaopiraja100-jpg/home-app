@@ -10,6 +10,7 @@ import (
 	changesusecases "ourhome.app/api/internal/changes/usecases"
 	"ourhome.app/api/internal/tasks"
 	tasksusecases "ourhome.app/api/internal/tasks/usecases"
+	"ourhome.app/api/internal/unitofwork"
 )
 
 // A category that exists on only one side fails the linter.
@@ -28,7 +29,7 @@ var (
 	}
 )
 
-func (server server) apply(ctx context.Context, homeID, key uuid.UUID, work func(changes.Repositories) error) error {
+func (server server) apply(ctx context.Context, homeID, key uuid.UUID, work func(unitofwork.Repositories) error) error {
 	change := changes.Change{ID: key, HomeID: homeID, PersonID: personOf(ctx)}
 	applied, err := changesusecases.ApplyChange(ctx, server.unitOfWork, change, work)
 	if err != nil {
@@ -51,7 +52,7 @@ func (server server) AddRoutine(
 		Date:      request.Body.Date.Time,
 		CreatedAt: request.Body.CreatedAt,
 	}
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(repositories changes.Repositories) error {
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(repositories unitofwork.Repositories) error {
 		return tasksusecases.AddRoutine(ctx, repositories.Tasks(), routine)
 	})
 	return contract.AddRoutine204Response{}, err
@@ -67,7 +68,7 @@ func (server server) CompleteTask(
 		CompletedAt: request.Body.CompletedAt,
 		CompletedBy: personOf(ctx),
 	}
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(repositories changes.Repositories) error {
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(repositories unitofwork.Repositories) error {
 		return tasksusecases.CompleteTask(ctx, repositories.Tasks(), completion)
 	})
 	return contract.CompleteTask204Response{}, err
@@ -76,7 +77,7 @@ func (server server) CompleteTask(
 func (server server) UndoCompletion(
 	ctx context.Context, request contract.UndoCompletionRequestObject,
 ) (contract.UndoCompletionResponseObject, error) {
-	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(repositories changes.Repositories) error {
+	err := server.apply(ctx, request.HomeID, request.Params.IdempotencyKey, func(repositories unitofwork.Repositories) error {
 		return tasksusecases.UndoCompletion(ctx, repositories.Tasks(), request.CompletionID, request.Body.UndoneAt)
 	})
 	return contract.UndoCompletion204Response{}, err

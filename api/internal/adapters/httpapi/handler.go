@@ -15,13 +15,14 @@ import (
 	"ourhome.app/api/internal/changes"
 	"ourhome.app/api/internal/homes"
 	"ourhome.app/api/internal/tasks"
+	"ourhome.app/api/internal/unitofwork"
 )
 
 // Far more than any change needs.
 const maxRequestBytes = 64 << 10
 
 type server struct {
-	unitOfWork changes.UnitOfWork
+	unitOfWork unitofwork.UnitOfWork
 	reader     changes.Reader
 }
 
@@ -29,7 +30,7 @@ var _ contract.StrictServerInterface = server{}
 
 // NewHandler answers every route of the contract.
 func NewHandler(
-	unitOfWork changes.UnitOfWork, reader changes.Reader, identity Identity, logger *slog.Logger,
+	unitOfWork unitofwork.UnitOfWork, reader changes.Reader, identity Identity, logger *slog.Logger,
 ) (http.Handler, error) {
 	routes := contract.HandlerWithOptions(
 		contract.NewStrictHandlerWithOptions(server{unitOfWork, reader}, nil, contract.StrictHTTPServerOptions{

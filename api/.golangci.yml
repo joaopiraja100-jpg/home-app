@@ -30,6 +30,7 @@ linters:
             - ourhome.app/api/internal/changes$
             - ourhome.app/api/internal/homes$
             - ourhome.app/api/internal/tasks$
+            - ourhome.app/api/internal/unitofwork$
           deny:
             - pkg: database/sql
               desc: Only the postgres folders and internal/adapters/database know the database.
@@ -41,10 +42,13 @@ linters:
           files:
             - "**/internal/**"
             - "!**/internal/changes/**"
+            - "!**/internal/unitofwork/**"
             - "!**/internal/adapters/**"
           deny:
             - pkg: ourhome.app/api/internal/changes
               desc: Every subject goes through changes, and none of them knows it.
+            - pkg: ourhome.app/api/internal/unitofwork
+              desc: A use case receives the repositories it needs, not all of them.
         http:
           list-mode: strict
           files: ["**/internal/adapters/httpapi/*.go"]
@@ -60,6 +64,7 @@ linters:
             - ourhome.app/api/internal/homes$
             - ourhome.app/api/internal/tasks$
             - ourhome.app/api/internal/tasks/usecases$
+            - ourhome.app/api/internal/unitofwork$
           deny:
             - pkg: database/sql
               desc: Use the interface that sits beside the rules.
