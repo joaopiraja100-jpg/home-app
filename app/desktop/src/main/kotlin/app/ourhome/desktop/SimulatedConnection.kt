@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import okhttp3.Interceptor
+import okhttp3.Response
 import java.io.IOException
 
 /** A phone's connection. While it is down, no request leaves the phone. */
@@ -21,10 +23,7 @@ internal class SimulatedConnection : AutoCloseable {
     private val client =
         HttpClient(OkHttp) {
             engine {
-                addInterceptor { chain ->
-                    if (!isUp.value) throw IOException("The simulated phone is offline")
-                    chain.proceed(chain.request())
-                }
+                addInterceptor(::sendIfUp)
             }
         }
 
@@ -32,6 +31,11 @@ internal class SimulatedConnection : AutoCloseable {
         server: Server,
         member: Member,
     ): HomeApi = KtorHomeApi(server.address, homeHttpClient(client), server.home) { member.login }
+
+    private fun sendIfUp(chain: Interceptor.Chain): Response {
+        if (!isUp.value) throw IOException("The simulated phone is offline")
+        return chain.proceed(chain.request())
+    }
 
     override fun close() = client.close()
 }

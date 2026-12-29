@@ -8,7 +8,7 @@ import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 import kotlin.time.Duration
 
-/** What the phone gives to the app. The simulation and the tests control all of it. */
+/** What the phone gives to the app. The simulation and the tests control it, except sending with the app closed, which only Android does. */
 class Surroundings(
     val clock: Clock,
     val timeZone: TimeZone,

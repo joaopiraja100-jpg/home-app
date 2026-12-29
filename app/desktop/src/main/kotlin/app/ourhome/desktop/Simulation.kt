@@ -21,7 +21,10 @@ fun main(arguments: Array<String>) {
         fun folderOf(scenario: String) = output.resolve(scenario).resolve(language).createDirectories()
 
         val folder = folderOf("complete-task-offline")
-        onAPhone(words.language, folder) { completeTaskOffline(words) }
+        onAPhone(words.language, folder) {
+            completeTaskOffline(words)
+            checkNothingPersonal(listOf(folder.resolve("$name.log")), typed)
+        }
         println("complete-task-offline, $language: ok, screens in $folder")
 
         twoPhoneScenarios.forEach { (scenario, actions) ->

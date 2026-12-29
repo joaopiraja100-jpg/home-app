@@ -12,6 +12,7 @@ import kotlin.io.path.name
 import kotlin.io.path.pathString
 import kotlin.io.path.readLines
 import kotlin.io.path.readText
+import kotlin.time.Instant
 
 /** Runs a scenario with the real API and a new database, and then checks what the phones and the API logged. */
 internal fun runWithApi(
@@ -32,7 +33,10 @@ internal fun runWithApi(
             // The screen can change a moment before the line is written.
             waitFor("every change to be in the logs of both phones and of the API") { notFollowed(folder, server).isEmpty() }
         }
-        checkNothingPersonal(folder, server, typed)
+        checkNothingPersonal(
+            logs = server.people.map { folder.logOf(it) }.plusElement(apiLog),
+            personal = typed + server.people.flatMap { listOf(it.name, it.login) },
+        )
         return "${changesMade(folder, server).size} changes followed from one phone to the other, screens and logs in $folder"
     } finally {
         // It stops when its input closes, and removes the database.
@@ -55,13 +59,11 @@ private fun readServer(line: String): Server {
     )
 }
 
-private fun checkNothingPersonal(
-    folder: Path,
-    server: Server,
-    typed: List<String>,
+/** Every scenario needs it: a log never has what a person typed, a name or a login. */
+internal fun checkNothingPersonal(
+    logs: List<Path>,
+    personal: List<String>,
 ) {
-    val personal = typed + server.people.flatMap { listOf(it.name, it.login) }
-    val logs = server.people.map { folder.logOf(it) }.plusElement(folder.resolve(API_LOG))
     logs.forEach { log ->
         val text = log.readText()
         check(personal.none { text.contains(it, ignoreCase = true) }) { "${log.name} has something a person typed, a name or a login" }
@@ -78,11 +80,12 @@ private fun notFollowed(
         .filterNot { (phone, line) ->
             val change = field(line, "change")
             val record = field(line, "record")
-            val here = folder.logOf(phone).readLines()
+            val sent = folder.logOf(phone).readLines().find { "event=change_sent change=$change" in it }
             val there = folder.logOf(server.people.single { it != phone }).readLines()
-            here.any { "event=change_sent change=$change" in it } &&
+            sent != null &&
                 api.any { "\"status\":204" in it && change in it } &&
-                there.any { "event=received record=$record" in it }
+                // An undo arrives with the ID of its completion, so what arrived before it was sent does not count.
+                there.any { "event=received record=$record" in it && time(it) >= time(sent) }
         }.map { (_, line) -> line }
 }
 
@@ -105,6 +108,8 @@ private fun field(
     line: String,
     name: String,
 ) = line.substringAfter(" $name=").substringBefore(" ")
+
+private fun time(line: String) = Instant.parse(line.substringBefore(" "))
 
 private const val API_LOG = "api.log"
 private const val STOP_SECONDS = 10L

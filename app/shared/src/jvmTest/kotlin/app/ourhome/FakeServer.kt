@@ -88,7 +88,8 @@ class FakeServer : AutoCloseable {
 
             key == null -> {
                 beforeChanges()
-                exchange.reply(OK, Json.encodeToString(changesAfter(exchange.cursor())), "application/json")
+                val changes = synchronized(records) { changesAfter(exchange.cursor()) }
+                exchange.reply(OK, Json.encodeToString(changes), "application/json")
             }
 
             else -> {
@@ -154,18 +155,17 @@ class FakeServer : AutoCloseable {
         return null
     }
 
-    private fun changesAfter(cursor: Int): Changes =
-        synchronized(records) {
-            val end = minOf(versions.size.toLong(), cursor + pageSize.toLong()).toInt()
-            val changed = versions.subList(cursor, end).distinct().map { records.getValue(it).last() }
-            Changes(
-                cursor = end.toLong(),
-                more = end < versions.size,
-                people = home.people.map { Person(it.id, it.name) },
-                routines = changed.filterIsInstance<Routine>(),
-                completions = changed.filterIsInstance<Completion>(),
-            )
-        }
+    private fun changesAfter(cursor: Int): Changes {
+        val end = minOf(versions.size.toLong(), cursor + pageSize.toLong()).toInt()
+        val changed = versions.subList(cursor, end).distinct().map { records.getValue(it).last() }
+        return Changes(
+            cursor = end.toLong(),
+            more = end < versions.size,
+            people = home.people.map { Person(it.id, it.name) },
+            routines = changed.filterIsInstance<Routine>(),
+            completions = changed.filterIsInstance<Completion>(),
+        )
+    }
 
     private fun HttpExchange.cursor() = requestURI.query?.removePrefix("after=")?.toInt() ?: 0
 

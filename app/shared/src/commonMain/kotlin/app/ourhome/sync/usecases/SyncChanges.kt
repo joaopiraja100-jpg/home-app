@@ -54,11 +54,8 @@ class SyncChanges(
             val cursor = changeRepository.cursor()
             val changed = homeApi.changedAfter(cursor)
             changeRepository.receive(changed)
-            if (cursor == null) {
-                log(SyncEvent("copy_replaced"))
-            } else {
-                (changed.routines.map { it.id } + changed.completions.map { it.id }).forEach { log(SyncEvent("received", record = it)) }
-            }
+            if (cursor == null) log(SyncEvent("copy_replaced"))
+            for (id in changed.routines.map { it.id } + changed.completions.map { it.id }) log(SyncEvent("received", record = id))
         } while (changed.more)
     }
 

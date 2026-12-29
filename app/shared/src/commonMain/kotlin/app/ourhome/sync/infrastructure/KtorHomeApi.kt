@@ -45,8 +45,10 @@ class KtorHomeApi(
     private suspend fun rejectionIn(answer: HttpResponse<Unit>): Rejection? =
         when (answer.status) {
             APPLIED -> null
-            MALFORMED -> Rejection("malformed")
-            REJECTED -> Rejection(answer.typedBody<ContractRejection>(typeInfo<ContractRejection>()).reason)
+
+            // Only our API gives a reason. Without one, something in between refused it and the change is kept.
+            MALFORMED, REJECTED -> Rejection(answer.typedBody<ContractRejection>(typeInfo<ContractRejection>()).reason)
+
             else -> throw NoAnswer("status ${answer.status}")
         }
 

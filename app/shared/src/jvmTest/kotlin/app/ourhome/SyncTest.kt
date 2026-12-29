@@ -149,6 +149,7 @@ class SyncTest {
     @Test
     fun `the phone keeps its changes until the server answers, and sends each with the same key`() =
         listOf(
+            Trouble.Status(400),
             Trouble.Status(401),
             Trouble.Status(404),
             Trouble.Status(500),
@@ -203,6 +204,24 @@ class SyncTest {
             nextSync()
             caio.sees("Take out the recycling")
             caio.sees("2 tasks left")
+        }
+
+    @Test
+    fun `the log says what arrived when the phone downloads everything`() =
+        withTwoPhones { server ->
+            caio.addRoutine("Feed the cat")
+            nextSync()
+            marina.sees("Feed the cat")
+            server.refusedName = "Water the fern"
+            marina.addRoutine("Water the fern")
+            marina.doesNotSee("Water the fern")
+            val afterwards =
+                marina.logged
+                    .dropWhile { "copy_replaced" !in it }
+                    .drop(1)
+                    .dropWhile { "copy_replaced" !in it }
+            val feedTheCat = server.routines.single().id
+            assertEquals(listOf("event=copy_replaced", "event=received record=$feedTheCat"), afterwards)
         }
 
     @Test

@@ -38,7 +38,7 @@ SyncChanges -> ChangeRepository <- RoomChangeRepository
             -> HomeApi          <- KtorHomeApi -> the API
 ```
 
-Everything the phone gives to the app, such as the clock, the connection and the log, is in `Surroundings`. The simulation controls all of it. `Session` is who signed in, and is empty until sign-in exists.
+Everything the phone gives to the app, such as the clock, the connection and the log, is in `Surroundings`. The simulation controls it, except sending with the app closed, which only Android does. `Session` is who signed in, and is empty until sign-in exists.
 
 The client is generated from `contract/openapi.yaml` during the build, in `build/`, so it is never committed or edited.
 
@@ -48,6 +48,7 @@ The client is generated from `contract/openapi.yaml` during the build, in `build
 contract/openapi.yaml            # what the phones and the API agreed on; code on both sides is generated from it
 api/
 ├── cmd/api/                     # connects everything and starts the server
+├── cmd/simulation/              # the same API with a new database, a home with two people and a login stand-in
 ├── internal/
 │   ├── tasks/                   # one folder for each subject, as in the app
 │   │   ├── routine.go, completion.go   # what the subject is

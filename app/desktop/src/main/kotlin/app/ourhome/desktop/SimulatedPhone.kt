@@ -38,6 +38,7 @@ import app.ourhome.homes.domain.Person
 import app.ourhome.sync.domain.SyncEvent
 import kotlinx.datetime.TimeZoneContext
 import java.nio.file.Files
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.time.Duration
 
@@ -55,7 +56,7 @@ internal class Account(
 class SimulatedPhone internal constructor(
     private val ui: SkikoComposeUiTest,
     private val surroundings: SimulatedSurroundings,
-    private val name: String,
+    internal val name: String,
     private val account: Account?,
 ) {
     private val data = Files.createTempDirectory("simulated-phone")
@@ -64,6 +65,12 @@ class SimulatedPhone internal constructor(
 
     /** The keys of the changes that nobody answered yet. */
     internal val unsent = CopyOnWriteArraySet<String>()
+
+    /** Everything the person typed. */
+    internal val typed: List<String> get() = surroundings.typed
+
+    /** Everything the app wrote in its log. */
+    val logged = CopyOnWriteArrayList<String>()
     internal val isOnline get() = connection.isUp.value
     internal val isSyncing get() = account != null && running?.lifecycle?.currentState == Lifecycle.State.RESUMED
 
@@ -163,6 +170,7 @@ class SimulatedPhone internal constructor(
             "change_made" -> unsent += checkNotNull(event.change)
             "change_sent", "change_rejected" -> unsent -= checkNotNull(event.change)
         }
+        logged += event.toString()
         surroundings.log(name, event.toString())
     }
 

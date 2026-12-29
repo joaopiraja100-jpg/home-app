@@ -38,7 +38,7 @@ jobs:
           changed() { if grep -qE "$1" changed.txt; then echo true; else echo false; fi; }
           {
             echo "app=$(changed '^(app/|api/|contract/|\.github/workflows/)')"
-            echo "emulator=$(changed '^(app/android/|app/gradle|app/[^/]*\.kts$|app/shared/build\.gradle\.kts$|app/shared/schemas/|app/shared/src/androidMain/|app/shared/src/commonMain/kotlin/app/ourhome/(database|[a-z]+/(data|network))/|\.github/workflows/)')"
+            echo "emulator=$(changed '^(app/android/|app/gradle|app/[^/]*\.kts$|app/shared/build\.gradle\.kts$|app/shared/schemas/|app/shared/src/androidMain/|app/shared/src/commonMain/kotlin/app/ourhome/(database|[a-z]+/infrastructure)/|\.github/workflows/)')"
             echo "api=$(changed '^(api/|contract/|\.github/workflows/)')"
           } >> "$GITHUB_OUTPUT"
 
