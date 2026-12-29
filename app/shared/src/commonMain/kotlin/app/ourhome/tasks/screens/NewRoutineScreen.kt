@@ -19,12 +19,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import app.ourhome.design.Chip
-import app.ourhome.design.HomeColors
-import app.ourhome.design.HomeType
-import app.ourhome.design.LabelledField
-import app.ourhome.design.MainButton
-import app.ourhome.design.TopBar
 import app.ourhome.resources.Res
 import app.ourhome.resources.routine_name
 import app.ourhome.resources.routine_name_example
@@ -32,7 +26,13 @@ import app.ourhome.resources.routine_name_missing
 import app.ourhome.resources.routine_new_title
 import app.ourhome.resources.routine_save
 import app.ourhome.resources.routine_type
-import app.ourhome.tasks.Category
+import app.ourhome.shared.screens.Chip
+import app.ourhome.shared.screens.HomeColors
+import app.ourhome.shared.screens.HomeType
+import app.ourhome.shared.screens.LabelledField
+import app.ourhome.shared.screens.MainButton
+import app.ourhome.shared.screens.TopBar
+import app.ourhome.tasks.domain.Category
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

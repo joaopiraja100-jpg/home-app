@@ -78,8 +78,13 @@ func TestRequestsThatDoNotFollowTheContract(t *testing.T) {
 		"a negative cursor":   {"GET", "/changes?after=-1", "", nil},
 		"a cursor of text":    {"GET", "/changes?after=fern", "", nil},
 	} {
-		if answer := home.marina.send(request); answer.status != http.StatusBadRequest {
+		answer := home.marina.send(request)
+		if answer.status != http.StatusBadRequest {
 			t.Errorf("%s: got status %d", name, answer.status)
+		}
+		// Without it the phone cannot tell this answer from one that something in between gave.
+		if reason := answer.reason(); reason != "malformed" {
+			t.Errorf("%s: got reason %q", name, reason)
 		}
 	}
 	wantEqual(t, len(home.marina.everything().Routines), 0)

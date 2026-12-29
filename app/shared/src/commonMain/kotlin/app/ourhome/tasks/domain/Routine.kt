@@ -1,8 +1,9 @@
-package app.ourhome.tasks
+package app.ourhome.tasks.domain
 
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
+/** The database and the queue keep these names, so they can never change. */
 enum class Category { HOME, PLANTS, PETS, PERSONAL }
 
 /** For now a routine happens once, on [date]. */

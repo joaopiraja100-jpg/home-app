@@ -18,8 +18,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import app.ourhome.design.HomeColors
-import app.ourhome.design.minTouch
+import app.ourhome.shared.screens.HomeColors
+import app.ourhome.shared.screens.minTouch
 
 @Composable
 fun CompletionControl(

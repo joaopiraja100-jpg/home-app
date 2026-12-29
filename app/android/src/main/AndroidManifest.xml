@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!--
         The data belongs to the home and reaches a new phone through the app's own sync (ADR 0002), not through Android's copy.
         Older versions of Android ignore the attributes they do not know.

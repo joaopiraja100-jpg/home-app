@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.ourhome.tasks.Category
+import app.ourhome.tasks.domain.Category
 import app.ourhome.tasks.usecases.AddRoutine
 import kotlinx.coroutines.launch
 

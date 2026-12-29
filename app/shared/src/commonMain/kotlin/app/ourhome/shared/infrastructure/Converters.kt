@@ -1,4 +1,4 @@
-package app.ourhome.database
+package app.ourhome.shared.infrastructure
 
 import androidx.room.TypeConverter
 import kotlinx.datetime.LocalDate

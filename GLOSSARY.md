@@ -44,6 +44,10 @@ _Avoid_: Alarm, notification
 Something a person did on a phone, such as completing a task. It has its own identifier, called its key, and counts once however many times it is sent.
 _Avoid_: Operation, event, command
 
+**Sync** (pt-BR: sincronização):
+Sending the changes made on this phone, in the order they were made, and then receiving what changed in the home.
+_Avoid_: Refresh, upload, backup
+
 **Rejected** (pt-BR: recusada):
 Said of a change that can never be applied. It alters nothing in the home.
 _Avoid_: Failed, conflict

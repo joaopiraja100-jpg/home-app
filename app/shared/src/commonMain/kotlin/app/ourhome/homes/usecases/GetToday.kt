@@ -1,4 +1,4 @@
-package app.ourhome.tasks.usecases
+package app.ourhome.homes.usecases
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone

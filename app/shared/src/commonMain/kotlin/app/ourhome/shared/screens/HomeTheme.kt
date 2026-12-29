@@ -1,4 +1,4 @@
-package app.ourhome.design
+package app.ourhome.shared.screens
 
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme

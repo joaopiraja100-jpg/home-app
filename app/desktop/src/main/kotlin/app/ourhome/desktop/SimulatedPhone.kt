@@ -1,26 +1,28 @@
 package app.ourhome.desktop
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SkikoComposeUiTest
-import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.v2.runSkikoComposeUiTest
-import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -30,42 +32,59 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import app.ourhome.App
 import app.ourhome.AppDependencies
+import app.ourhome.Session
+import app.ourhome.Surroundings
+import app.ourhome.homes.domain.Person
+import app.ourhome.sync.domain.SyncEvent
 import kotlinx.datetime.TimeZoneContext
-import org.jetbrains.skia.EncodedImageFormat
-import org.jetbrains.skia.Image
 import java.nio.file.Files
-import java.nio.file.Path
-import java.util.Locale
-import kotlin.io.path.createDirectories
-import kotlin.io.path.writeBytes
-import kotlin.time.Clock
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.time.Duration
-import kotlin.time.Instant
 
-val english: Locale = Locale.US
-val portuguese: Locale = Locale.forLanguageTag("pt-BR")
+internal class Account(
+    val server: Server,
+    val member: Member,
+)
 
 /**
  * A person using the real app without a phone: they tap and type, and see only what is on the screen.
- * The app keeps its data in a real database and reads a clock that moves only with [wait].
+ * The app keeps its data in a real database.
  */
 @Suppress("TooManyFunctions") // One for each thing a person can do with a phone.
 @OptIn(ExperimentalTestApi::class)
 class SimulatedPhone internal constructor(
     private val ui: SkikoComposeUiTest,
-    private val screenshots: Path?,
+    private val surroundings: SimulatedSurroundings,
+    internal val name: String,
+    private val account: Account?,
 ) {
     private val data = Files.createTempDirectory("simulated-phone")
-    private var now = Instant.parse("2026-12-26T11:12:00Z")
+    private val connection = SimulatedConnection()
     private var running by mutableStateOf<OpenApp?>(null)
-    private var screenshotCount = 0
 
-    /** What the phone keeps, for a result that no screen shows yet. */
-    val database get() = checkNotNull(running) { "The app is closed" }.dependencies.database
+    /** The keys of the changes that nobody answered yet. */
+    internal val unsent = CopyOnWriteArraySet<String>()
+
+    /** Everything the person typed. */
+    internal val typed: List<String> get() = surroundings.typed
+
+    /** How many times the app asked the system to send its changes later, even if it is closed. */
+    @Volatile var timesAskedToSendLater = 0
+        private set
+
+    /** Everything the app wrote in its log. */
+    val logged = CopyOnWriteArrayList<String>()
+    internal val isOnline get() = connection.isUp.value
+    internal val isSyncing get() = account != null && running?.lifecycle?.currentState == Lifecycle.State.RESUMED
 
     init {
         openApp()
-        ui.setContent {
+    }
+
+    @Composable
+    internal fun Screen() {
+        Box(Modifier.size(WIDTH.dp, HEIGHT.dp).testTag(name)) {
             running?.let { app ->
                 CompositionLocalProvider(LocalLifecycleOwner provides app, LocalViewModelStoreOwner provides app) {
                     App(app.dependencies)
@@ -75,12 +94,19 @@ class SimulatedPhone internal constructor(
     }
 
     fun openApp() {
-        val clock =
-            object : Clock {
-                override fun now() = this@SimulatedPhone.now
-            }
-        val timeZone = TimeZoneContext.System.get("America/Sao_Paulo")
-        running = ui.runOnUiThread { OpenApp(AppDependencies(openDatabase(data), clock, timeZone)) }
+        val session =
+            account?.let { Session(Person(it.member.id, it.member.name), connection.homeApi(it.server, it.member)) }
+        val phone =
+            Surroundings(
+                clock = surroundings.clock,
+                timeZone = TimeZoneContext.System.get("America/Sao_Paulo"),
+                pause = surroundings::pause,
+                connectionReturned = connection.returned,
+                sendLater = { timesAskedToSendLater++ },
+                log = ::log,
+            )
+        val database = openDatabase(data)
+        running = ui.runOnUiThread { OpenApp(AppDependencies(database, phone, session), database::close) }
     }
 
     fun closeApp() {
@@ -89,7 +115,23 @@ class SimulatedPhone internal constructor(
         ui.runOnUiThread { closing.destroy() }
         running = null
         ui.waitForIdle()
-        closing.dependencies.database.close()
+        closing.closeDatabase()
+    }
+
+    /** Closes the app before it has the time to do anything about the tap. */
+    fun tapAndCloseApp(text: String) {
+        val closing = checkNotNull(running) { "The app is closed" }
+        val askedBefore = timesAskedToSendLater
+        val button = node(hasText(text) and hasClickAction())
+        ui.waitForIdle()
+        ui.runOnUiThread {
+            button.performClick()
+            closing.destroy()
+            running = null
+        }
+        ui.waitForIdle()
+        surroundings.waitFor("$name: what was done to be kept and sent later") { timesAskedToSendLater > askedBefore }
+        closing.closeDatabase()
     }
 
     /** The person goes to another app; this one stays open behind it. */
@@ -97,50 +139,67 @@ class SimulatedPhone internal constructor(
 
     fun returnToApp() = moveApp(Lifecycle.State.RESUMED)
 
-    fun wait(duration: Duration) {
-        now += duration
+    fun loseConnection() {
+        connection.isUp.value = false
     }
+
+    fun recoverConnection() {
+        connection.isUp.value = true
+    }
+
+    fun wait(duration: Duration) = surroundings.wait(duration)
 
     fun tap(text: String) {
         sees(text)
-        touch(ui.onNode(hasText(text) and hasClickAction()))
+        touch(node(hasText(text) and hasClickAction()))
     }
 
     fun tapControl(description: String) {
-        ui.waitUntil("a control described as '$description'", TIMEOUT) {
-            ui.onNodeWithContentDescription(description).isDisplayed()
+        surroundings.waitFor("$name: a control described as '$description'") {
+            finds(hasContentDescription(description)) && node(hasContentDescription(description)).isDisplayed()
         }
-        touch(ui.onNodeWithContentDescription(description))
+        touch(node(hasContentDescription(description)))
     }
 
     /** Two taps so fast that the screen has no time to change between them. */
     fun doubleTapControl(description: String) {
         ui.waitForIdle()
-        val control = ui.onNodeWithContentDescription(description)
+        val control = node(hasContentDescription(description))
         ui.runOnUiThread { repeat(2) { control.performClick() } }
     }
 
-    fun type(text: String) = ui.onNode(hasSetTextAction()).performTextInput(text)
-
-    fun sees(text: String) = ui.waitUntil("the text '$text'", TIMEOUT) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
-
-    fun doesNotSee(text: String) =
-        ui.waitUntil("the text '$text' to go away", TIMEOUT) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
-
-    /** Saves what is on the screen, numbered in the order it happened. Does nothing in tests. */
-    fun screenshot(name: String) {
-        val folder = screenshots?.createDirectories() ?: return
-        screenshotCount++
-        ui.waitForIdle()
-        val image = Image.makeFromBitmap(ui.onRoot().captureToImage().asSkiaBitmap())
-        val png = checkNotNull(image.encodeToData(EncodedImageFormat.PNG)) { "The screenshot '$name' could not be encoded" }
-        folder.resolve("${screenshotCount.toString().padStart(2, '0')}-$name.png").writeBytes(png.bytes)
+    fun type(text: String) {
+        surroundings.typed += text
+        node(hasSetTextAction()).performTextInput(text)
     }
+
+    fun sees(text: String) = surroundings.waitFor("$name: the text '$text'") { finds(hasText(text)) }
+
+    fun doesNotSee(text: String) = surroundings.waitFor("$name: the text '$text' to go away") { !finds(hasText(text)) }
+
+    /** Saves what is on the screen. Does nothing in tests. */
+    fun screenshot(name: String) = surroundings.screenshot(name)
 
     internal fun discard() {
         closeApp()
+        connection.close()
         data.toFile().deleteRecursively()
     }
+
+    private fun log(event: SyncEvent) {
+        when (event.name) {
+            "change_made" -> unsent += checkNotNull(event.change)
+            "change_sent", "change_rejected" -> unsent -= checkNotNull(event.change)
+        }
+        logged += event.toString()
+        surroundings.log(name, event.toString())
+    }
+
+    private fun finds(matcher: SemanticsMatcher) = ui.onAllNodes(onThisPhone(matcher)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun node(matcher: SemanticsMatcher) = ui.onNode(onThisPhone(matcher))
+
+    private fun onThisPhone(matcher: SemanticsMatcher) = matcher and hasAnyAncestor(hasTestTag(name))
 
     private fun moveApp(state: Lifecycle.State) {
         val app = checkNotNull(running) { "The app is closed" }
@@ -153,15 +212,12 @@ class SimulatedPhone internal constructor(
         ui.waitForIdle()
         ui.runOnUiThread { node.performClick() }
     }
-
-    private companion object {
-        const val TIMEOUT = 5_000L
-    }
 }
 
 /** What the system keeps for an open app and throws away when it closes. */
 private class OpenApp(
     val dependencies: AppDependencies,
+    val closeDatabase: () -> Unit,
 ) : LifecycleOwner,
     ViewModelStoreOwner {
     override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED }
@@ -172,29 +228,3 @@ private class OpenApp(
         viewModelStore.clear()
     }
 }
-
-@OptIn(ExperimentalTestApi::class)
-fun onAPhone(
-    language: Locale = english,
-    screenshots: Path? = null,
-    actions: SimulatedPhone.() -> Unit,
-) {
-    val before = Locale.getDefault()
-    Locale.setDefault(language)
-    try {
-        runSkikoComposeUiTest(size = Size(WIDTH * DENSITY, HEIGHT * DENSITY), density = Density(DENSITY)) {
-            val phone = SimulatedPhone(this, screenshots)
-            try {
-                phone.actions()
-            } finally {
-                phone.discard()
-            }
-        }
-    } finally {
-        Locale.setDefault(before)
-    }
-}
-
-private const val WIDTH = 390f
-private const val HEIGHT = 844f
-private const val DENSITY = 2f

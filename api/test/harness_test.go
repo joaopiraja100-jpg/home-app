@@ -219,6 +219,13 @@ type answer struct {
 	body   string
 }
 
+// reason is empty when the answer does not give one.
+func (answer answer) reason() string {
+	var rejection struct{ Reason string }
+	_ = json.Unmarshal([]byte(answer.body), &rejection)
+	return rejection.Reason
+}
+
 // request is what the phone sends. The key is left out when it is empty.
 type request struct {
 	method, path, key string

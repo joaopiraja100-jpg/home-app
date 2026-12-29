@@ -22,7 +22,8 @@ class AppOnAndroidTest {
         app.onNodeWithText("Add").performClick()
         app.onNode(hasSetTextAction()).performTextInput(TASK)
         app.onNodeWithText("Save routine").performClick()
-        app.waitUntilExactlyOneExists(hasText(TASK), TIMEOUT)
+        // The text field has the same text until the list opens.
+        app.waitUntilExactlyOneExists(hasText(TASK) and !hasSetTextAction(), TIMEOUT)
 
         app.onNodeWithContentDescription("Complete: $TASK").performClick()
         app.waitUntilExactlyOneExists(hasText("Done by you", substring = true), TIMEOUT)

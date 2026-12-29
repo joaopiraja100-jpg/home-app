@@ -81,7 +81,14 @@ func followingContract(next http.Handler) (http.Handler, error) {
 // malformed does not log the error, which can repeat what was sent.
 func malformed(response http.ResponseWriter, request *http.Request, _ error) {
 	entryOf(request.Context()).outcome = "malformed"
-	response.WriteHeader(http.StatusBadRequest)
+	refuse(response, http.StatusBadRequest, "malformed")
+}
+
+// refuse gives the reason, which tells the phone that the answer came from this API and that trying again is useless.
+func refuse(response http.ResponseWriter, status int, reason string) {
+	response.Header().Set("Content-Type", "application/json")
+	response.WriteHeader(status)
+	_ = json.NewEncoder(response).Encode(contract.Rejection{Reason: reason})
 }
 
 func failed(response http.ResponseWriter, request *http.Request, err error) {
@@ -92,9 +99,7 @@ func failed(response http.ResponseWriter, request *http.Request, err error) {
 		response.WriteHeader(http.StatusNotFound)
 	case errors.As(err, &rejection):
 		entry.outcome, entry.reason = "rejected", string(rejection)
-		response.Header().Set("Content-Type", "application/json")
-		response.WriteHeader(http.StatusUnprocessableEntity)
-		_ = json.NewEncoder(response).Encode(contract.Rejection{Reason: string(rejection)})
+		refuse(response, http.StatusUnprocessableEntity, string(rejection))
 	default:
 		entry.err = err
 		response.WriteHeader(http.StatusInternalServerError)

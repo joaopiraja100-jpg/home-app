@@ -10,21 +10,33 @@ style:
     active: true
     forbiddenImports:
       - value: 'androidx.room.*'
-        reason: 'Only data/ and database/ know the database. See docs/code-structure.md.'
+        reason: 'Only infrastructure/ and database/ know the database. See docs/code-structure.md.'
       - value: 'androidx.sqlite.*'
-        reason: 'Only data/ and database/ know the database. See docs/code-structure.md.'
+        reason: 'Only infrastructure/ and database/ know the database. See docs/code-structure.md.'
       - value: 'app.ourhome.database.*'
         reason: 'Only what connects the parts chooses the database. See docs/code-structure.md.'
-      - value: 'app.ourhome.*.data.*'
-        reason: 'Use the interface that sits beside the rules. See docs/code-structure.md.'
+      - value: 'app.ourhome.*.infrastructure.*'
+        reason: 'Use the interface in domain/. See docs/code-structure.md.'
+      - value: 'io.ktor.*'
+        reason: 'Only infrastructure/ knows HTTP. See docs/code-structure.md.'
+      - value: 'app.ourhome.contract.*'
+        reason: 'Only infrastructure/ knows the contract. See docs/code-structure.md.'
     # The adapters, and what connects the parts.
-    excludes: ['**/data/**', '**/database/**', '**/App.kt', '**/AppDependencies.kt', '**/HomeApplication.kt', '**/desktop/Database.kt']
+    excludes:
+      - '**/infrastructure/**'
+      - '**/database/**'
+      - '**/AppDependencies.kt'
+      - '**/HomeApplication.kt'
+      - '**/SignedInApplication.kt'
+      - '**/FakeServer.kt'
+      - '**/desktop/Database.kt'
+      - '**/desktop/SimulatedConnection.kt'
   MaxLineLength:
     # ktlint checks it, with the limit in .editorconfig.
     active: false
   MagicNumber:
     # Sizes and colours are the design itself, written where they are used.
-    excludes: ['**/design/**', '**/screens/**', '**/desktop/**']
+    excludes: ['**/screens/**', '**/desktop/**', '**/jvmTest/**']
 complexity:
   # A screen is one long description, with a parameter for each thing it shows or reports.
   LongMethod:

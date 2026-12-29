@@ -1,4 +1,4 @@
-package app.ourhome.tasks
+package app.ourhome.shared.domain
 
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi

@@ -11,7 +11,8 @@ info:
     What the phone does with each answer to a change:
 
     - 204: takes it off the queue. It was applied, now or before.
-    - 400 or 422: takes it off the queue, because it can never be applied, and downloads everything again.
+    - 400 or 422, with a reason: takes it off the queue, because it can never be applied, and downloads everything again.
+      Without a reason it did not come from this API, and counts as no answer.
     - 401: renews the login and sends it again.
     - 404: keeps it. The home does not exist, or the person does not belong to it.
     - no answer, or 5xx: stops there and tries again later, in the same order and with the same keys.
@@ -148,7 +149,13 @@ components:
         format: uuid
   responses:
     Malformed:
-      description: The request does not follow this contract.
+      description: The request does not follow this contract. Nothing was changed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Rejection"
+          example:
+            reason: malformed
     NotSignedIn:
       description: The login is missing, invalid or expired.
     NoSuchHome:

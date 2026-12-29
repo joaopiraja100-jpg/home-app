@@ -12,6 +12,7 @@
     <string name="today_window">Window at sunset</string>
     <string name="task_once">Once</string>
     <string name="task_done_by_you">Done by you, %1$s</string>
+    <string name="task_done_by">Done by %1$s, %2$s</string>
     <string name="task_complete">Complete: %1$s</string>
     <string name="task_undo">Undo: %1$s</string>
     <string name="routine_new_title">New routine</string>

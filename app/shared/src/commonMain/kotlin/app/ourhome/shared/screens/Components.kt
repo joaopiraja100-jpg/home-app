@@ -1,4 +1,4 @@
-package app.ourhome.design
+package app.ourhome.shared.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

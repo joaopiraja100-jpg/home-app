@@ -6,16 +6,41 @@ Where code goes. The words module, interface and seam follow the `codebase-desig
 
 ```text
 app/shared/src/commonMain/kotlin/app/ourhome/
-├── App.kt, AppDependencies.kt   # connects everything and defines the navigation
+├── App.kt                       # defines the navigation, and syncs while the app is open
+├── AppDependencies.kt           # connects everything
+├── Session.kt, Surroundings.kt  # who signed in, and what the phone gives to the app
+├── SyncWhileOpen.kt             # when to sync while the app is open
 ├── tasks/                       # one folder for each subject; next: shopping, plants, pets
-│   ├── Routine.kt, Completion.kt, Task.kt   # what the subject is, in the words of the glossary
-│   ├── TaskRepository.kt        # interface: what the rules need to keep
+│   ├── domain/                  # what the subject is, in the words of the glossary, and the interfaces the rules need
 │   ├── usecases/                # the rules, one class for each action
-│   ├── screens/                 # screens, their ViewModels and the parts only they use
-│   └── data/                    # RoomTaskRepository, tables and queries
-├── database/                    # the phone's database, made of the tables of every subject
-└── design/                      # colours, fonts and controls that any subject can use
+│   ├── infrastructure/          # RoomTaskRepository, tables and queries
+│   └── screens/                 # screens, their ViewModels and the parts only they use
+├── homes/                       # who lives in the home, and which day it is there
+├── sync/                        # sends what was done on this phone and receives what changed in the home
+│   ├── domain/                  # ChangeRepository and HomeApi (interfaces), and what goes through them
+│   ├── usecases/                # SyncChanges: the order in which it happens
+│   └── infrastructure/          # RoomChangeRepository, the queue, and KtorHomeApi, with the client generated from the contract
+├── shared/                      # what belongs to no subject, in the same layers: IDs, dates in the database, colours, fonts and controls
+└── database/                    # the phone's database, made of the tables of every subject
 ```
+
+A layer only knows the ones closer to `domain/`:
+
+```text
+screens -> usecases -> domain <- infrastructure
+```
+
+`sync/` is not a subject. It is what every subject goes through, as `changes/` is in the API. `RoomChangeRepository` is the only code that writes the tables: it puts each change in the queue and applies it in one transaction, so nothing can change on the phone without being sent. A new subject adds its tables and its changes there.
+
+```text
+use case -> TaskRepository <- RoomTaskRepository -> RoomChangeRepository.make   (queue and tables, together)
+SyncChanges -> ChangeRepository <- RoomChangeRepository
+            -> HomeApi          <- KtorHomeApi -> the API
+```
+
+Everything the phone gives to the app, such as the clock, the connection and the log, is in `Surroundings`. The simulation controls it, except sending with the app closed, which only Android does. `Session` is who signed in, and is empty until sign-in exists.
+
+The client is generated from `contract/openapi.yaml` during the build, in `build/`, so it is never committed or edited.
 
 ## The API
 
@@ -23,6 +48,7 @@ app/shared/src/commonMain/kotlin/app/ourhome/
 contract/openapi.yaml            # what the phones and the API agreed on; code on both sides is generated from it
 api/
 ├── cmd/api/                     # connects everything and starts the server
+├── cmd/simulation/              # the same API with a new database, a home with two people and a login stand-in
 ├── internal/
 │   ├── tasks/                   # one folder for each subject, as in the app
 │   │   ├── routine.go, completion.go   # what the subject is
@@ -41,7 +67,7 @@ api/
 └── test/                        # requests to the whole API, with a real database
 ```
 
-As in the app, a subject has everything about it in its folder: its `postgres/` is what `data/` is there, and `adapters/database/` is what `database/` is. `migrations/` is shared because tables point to each other and are created in order. `httpapi/` is shared because the contract is one file, and the login and the logs are the same for every route.
+As in the app, a subject has everything about it in its folder: its `postgres/` is what `infrastructure/` is there, its root is what `domain/` is, and `adapters/database/` is what `database/` is. `migrations/` is shared because tables point to each other and are created in order. `httpapi/` is shared because the contract is one file, and the login and the logs are the same for every route.
 
 `changes/` is not a subject. It is what every subject goes through, and the only one of the rules that knows them all. It opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject adds a few lines there.
 
@@ -59,9 +85,10 @@ A new route starts in `contract/openapi.yaml` and a new query in the `postgres/`
 These are written with the app's names and apply to the API too, except where they say so.
 
 - **Code is grouped by subject, not by technical layer.** A change to shopping should stay inside `shopping/`. A new subject is a new folder with the same shape.
-- **A subject is used through its use cases and its own types.** Only `database/` and `App.kt` use what is in `data/`. Screens never do, and neither do other subjects.
-- **Dependencies point to the rules.** Screens know the use cases and `design/`. Use cases know the repository interface. `data/` knows the interface too, and implements it. `App.kt` connects them. `design/` knows no subject.
-- **Something moves to `design/` when a second subject needs it,** not before.
+- **A subject is used through its use cases and its own types.** Only `database/`, `sync/infrastructure/` and `AppDependencies.kt` use what is in its `infrastructure/`. Screens never do, and neither do other subjects.
+- **Dependencies point to the rules.** Screens know the use cases. Use cases know the repository interface. `infrastructure/` knows the interface too, and implements it. `AppDependencies.kt` connects them.
+- **`shared/` is only for what belongs to no subject,** and it never imports one. What has an owner stays with it, even when others use it: `Person` is in `homes/`. That is also why `HomeDatabase`, which lists the tables of every subject, is not in `shared/`.
+- **A folder for a layer exists only when it has something in it.**
 
 ```text
 ViewModel -> use case -> TaskRepository <- RoomTaskRepository -> TaskDao
@@ -85,9 +112,19 @@ In the API it is one function for each action, such as `usecases.CompleteTask`. 
 
 Write names in full: `repository`, not `repo`; `completion`, not `c`. This applies to code and SQL. Short names are only for what everyone writes that way, such as `id`, and `ctx` and `err` in Go.
 
+## Lambdas in Kotlin
+
+The last line of a lambda is its result, with no `return`, which is easy to miss in a longer one. So a lambda that gives back a value and has more than one line becomes a function with a name, and the lambda only calls it:
+
+```kotlin
+repository.changeTask(task.routineId, task.date) { completions -> complete(task, completions, now) }
+```
+
+Operations on lists and flows, and Compose, are the exception: there everyone expects it. Avoid `with` and `run`, which hide whose fields are being read. `this.` is left out, as usual in Kotlin.
+
 ## What is checked
 
-`checkAll` fails when code outside `data/`, `database/` and what connects the parts imports the database, and when a use case does not have the shape above. Names are checked in review.
+`checkAll` fails when code outside `infrastructure/`, `database/` and what connects the parts imports the database, HTTP or the generated client, when a layer imports one it should not know, when `shared/` imports a subject, and when a use case does not have the shape above. Names and lambdas are checked in review.
 
 `api/check.sh` fails when the rules import a database, HTTP, JSON or any library that is not in the list in `api/.golangci.yml`, when the code that knows HTTP imports a database, or the opposite, and when a name used across lines has one or two letters.
 
@@ -100,7 +137,7 @@ Our rules do not depend on tools that are outside our control and may be replace
 
 The interface:
 
-- sits beside the rules that need it, not beside the tool;
+- sits with the rules that need it, in `domain/` in the app, not beside the tool;
 - uses the words of the glossary and promises a result, such as "everything done to a home is kept, or none of it", not "open a transaction";
 - never shows a type of the tool. Its adapter translates, and is the only code that imports the tool.
 
