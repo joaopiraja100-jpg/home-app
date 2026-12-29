@@ -38,7 +38,7 @@ func (repository Repository) SaveRoutine(ctx context.Context, routine tasks.Rout
 		HomeID:    repository.homeID,
 		ID:        routine.ID,
 		Name:      routine.Name,
-		Category:  routine.Category,
+		Category:  string(routine.Category),
 		Date:      routine.Date,
 		CreatedAt: routine.CreatedAt,
 		Version:   repository.version,
@@ -101,7 +101,13 @@ func found[Row, Record any](row Row, err error, convert func(Row) Record) (*Reco
 }
 
 func toRoutine(row queries.Routine) tasks.Routine {
-	return tasks.Routine{ID: row.ID, Name: row.Name, Category: row.Category, Date: row.Date, CreatedAt: row.CreatedAt}
+	return tasks.Routine{
+		ID:        row.ID,
+		Name:      row.Name,
+		Category:  tasks.Category(row.Category),
+		Date:      row.Date,
+		CreatedAt: row.CreatedAt,
+	}
 }
 
 func toCompletion(row queries.Completion) tasks.Completion {

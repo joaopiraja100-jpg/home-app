@@ -3,12 +3,3 @@
 //   sqlc v1.32.0
 
 package queries
-
-import (
-	"github.com/google/uuid"
-)
-
-type Person struct {
-	ID   uuid.UUID
-	Name string
-}

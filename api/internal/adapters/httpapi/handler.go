@@ -13,22 +13,27 @@ import (
 
 	"ourhome.app/api/internal/adapters/httpapi/contract"
 	"ourhome.app/api/internal/changes"
+	"ourhome.app/api/internal/homes"
 	"ourhome.app/api/internal/tasks"
+	"ourhome.app/api/internal/unitofwork"
 )
 
 // Far more than any change needs.
 const maxRequestBytes = 64 << 10
 
 type server struct {
-	homes changes.Homes
+	unitOfWork unitofwork.UnitOfWork
+	reader     changes.Reader
 }
 
 var _ contract.StrictServerInterface = server{}
 
 // NewHandler answers every route of the contract.
-func NewHandler(homes changes.Homes, identity Identity, logger *slog.Logger) (http.Handler, error) {
+func NewHandler(
+	unitOfWork unitofwork.UnitOfWork, reader changes.Reader, identity Identity, logger *slog.Logger,
+) (http.Handler, error) {
 	routes := contract.HandlerWithOptions(
-		contract.NewStrictHandlerWithOptions(server{homes}, nil, contract.StrictHTTPServerOptions{
+		contract.NewStrictHandlerWithOptions(server{unitOfWork, reader}, nil, contract.StrictHTTPServerOptions{
 			RequestErrorHandlerFunc:  malformed,
 			ResponseErrorHandlerFunc: failed,
 		}),
@@ -95,7 +100,7 @@ func failed(response http.ResponseWriter, request *http.Request, err error) {
 	entry := entryOf(request.Context())
 	var rejection tasks.Rejection
 	switch {
-	case errors.Is(err, changes.ErrNoSuchHome):
+	case errors.Is(err, homes.ErrNoSuchHome):
 		response.WriteHeader(http.StatusNotFound)
 	case errors.As(err, &rejection):
 		entry.outcome, entry.reason = "rejected", string(rejection)

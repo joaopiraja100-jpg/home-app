@@ -22,22 +22,6 @@ func (q *Queries) CurrentVersion(ctx context.Context, homeID uuid.UUID) (int64, 
 	return version, err
 }
 
-const hasMember = `-- name: HasMember :one
-SELECT EXISTS (SELECT FROM member WHERE home_id = $1 AND person_id = $2)
-`
-
-type HasMemberParams struct {
-	HomeID   uuid.UUID
-	PersonID uuid.UUID
-}
-
-func (q *Queries) HasMember(ctx context.Context, arg HasMemberParams) (bool, error) {
-	row := q.db.QueryRow(ctx, hasMember, arg.HomeID, arg.PersonID)
-	var exists bool
-	err := row.Scan(&exists)
-	return exists, err
-}
-
 const nextVersion = `-- name: NextVersion :one
 UPDATE home SET version = version + 1 WHERE id = $1 RETURNING version
 `
@@ -47,33 +31,6 @@ func (q *Queries) NextVersion(ctx context.Context, homeID uuid.UUID) (int64, err
 	var version int64
 	err := row.Scan(&version)
 	return version, err
-}
-
-const peopleOf = `-- name: PeopleOf :many
-SELECT person.id, person.name
-FROM person JOIN member ON member.person_id = person.id
-WHERE member.home_id = $1
-ORDER BY person.name, person.id
-`
-
-func (q *Queries) PeopleOf(ctx context.Context, homeID uuid.UUID) ([]Person, error) {
-	rows, err := q.db.Query(ctx, peopleOf, homeID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Person
-	for rows.Next() {
-		var i Person
-		if err := rows.Scan(&i.ID, &i.Name); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
 }
 
 const saveChange = `-- name: SaveChange :exec

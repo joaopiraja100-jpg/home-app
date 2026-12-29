@@ -7,6 +7,7 @@ linters:
     - errorlint
     - exhaustive
     - gosec
+    - importas
     - misspell
     - noctx
     - revive
@@ -26,7 +27,10 @@ linters:
           allow:
             - $gostd
             - github.com/google/uuid
+            - ourhome.app/api/internal/changes$
+            - ourhome.app/api/internal/homes$
             - ourhome.app/api/internal/tasks$
+            - ourhome.app/api/internal/unitofwork$
           deny:
             - pkg: database/sql
               desc: Only the postgres folders and internal/adapters/database know the database.
@@ -34,6 +38,17 @@ linters:
               desc: Only internal/adapters/httpapi knows HTTP.
             - pkg: encoding/json
               desc: Only internal/adapters/httpapi knows JSON.
+        subjects:
+          files:
+            - "**/internal/**"
+            - "!**/internal/changes/**"
+            - "!**/internal/unitofwork/**"
+            - "!**/internal/adapters/**"
+          deny:
+            - pkg: ourhome.app/api/internal/changes
+              desc: Every subject goes through changes, and none of them knows it.
+            - pkg: ourhome.app/api/internal/unitofwork
+              desc: A use case receives the repositories it needs, not all of them.
         http:
           list-mode: strict
           files: ["**/internal/adapters/httpapi/*.go"]
@@ -45,8 +60,11 @@ linters:
             - github.com/oapi-codegen/runtime
             - ourhome.app/api/internal/adapters/httpapi/contract$
             - ourhome.app/api/internal/changes$
+            - ourhome.app/api/internal/changes/usecases$
+            - ourhome.app/api/internal/homes$
             - ourhome.app/api/internal/tasks$
             - ourhome.app/api/internal/tasks/usecases$
+            - ourhome.app/api/internal/unitofwork$
           deny:
             - pkg: database/sql
               desc: Use the interface that sits beside the rules.
@@ -59,6 +77,14 @@ linters:
               desc: The database does not know who is asking.
             - pkg: net/http
               desc: Only internal/adapters/httpapi knows HTTP.
+    exhaustive:
+      check: [switch, mapliteral]
+    importas:
+      # Every subject has packages with these names, so the import says whose they are.
+      no-unaliased: true
+      alias:
+        - pkg: ourhome.app/api/internal/(\w+)/(postgres|usecases)
+          alias: $1$2
     varnamelen:
       # A short name used beyond the next line needs to be in the list.
       max-distance: 1
