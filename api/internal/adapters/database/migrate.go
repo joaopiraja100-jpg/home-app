@@ -1,4 +1,4 @@
-// Package database has what every subject shares in PostgreSQL: the tables and how errors reach the logs.
+// Package database has what every subject shares in PostgreSQL: the tables, the transactions and how errors reach the logs.
 // The SQL of each subject is in its own postgres folder.
 package database
 

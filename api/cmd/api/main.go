@@ -25,7 +25,6 @@ import (
 
 	"ourhome.app/api/internal/adapters/database"
 	"ourhome.app/api/internal/adapters/httpapi"
-	changespostgres "ourhome.app/api/internal/changes/postgres"
 )
 
 func main() {
@@ -76,7 +75,7 @@ func serve(ctx context.Context, logger *slog.Logger, pool *pgxpool.Pool) error {
 		return err
 	}
 	handler, err := httpapi.NewHandler(
-		changespostgres.UnitOfWork{Database: pool}, changespostgres.Reader{Database: pool},
+		database.UnitOfWork{Pool: pool}, database.Reader{Pool: pool},
 		httpapi.Identity{Issuer: issuer, KeysURL: keysURL}, logger,
 	)
 	if err != nil {
