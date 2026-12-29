@@ -76,7 +76,8 @@ func serve(ctx context.Context, logger *slog.Logger, pool *pgxpool.Pool) error {
 		return err
 	}
 	handler, err := httpapi.NewHandler(
-		changespostgres.Repository{Database: pool}, httpapi.Identity{Issuer: issuer, KeysURL: keysURL}, logger,
+		changespostgres.UnitOfWork{Database: pool}, changespostgres.Reader{Database: pool},
+		httpapi.Identity{Issuer: issuer, KeysURL: keysURL}, logger,
 	)
 	if err != nil {
 		return err

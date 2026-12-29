@@ -50,7 +50,7 @@ api/
 ├── cmd/api/                     # connects everything and starts the server
 ├── cmd/simulation/              # the same API with a new database, a home with two people and a login stand-in
 ├── internal/
-│   ├── homes/                   # who lives in a home
+│   ├── homes/                   # who lives in a home, with the same shape as tasks/
 │   ├── tasks/                   # one folder for each subject, as in the app
 │   │   ├── routine.go, completion.go   # what the subject is
 │   │   ├── rejection.go         # why a change can never be applied
@@ -59,7 +59,8 @@ api/
 │   │   └── postgres/            # implements the interface, with the SQL of the subject (queries/)
 │   ├── changes/                 # who may change a home, each change once, and what changed
 │   │   ├── change.go            # a change that arrives, and what changed in a home
-│   │   ├── repository.go        # interfaces: Repository, and UnitOfWork, a home while a change is made to it
+│   │   ├── unit_of_work.go      # interfaces: UnitOfWork, and the Repositories it gives
+│   │   ├── repository.go        # interfaces: which changes were applied (Repository), and what changed (Reader)
 │   │   ├── usecases/            # ApplyChange and GetChanges
 │   │   └── postgres/            # implements the interfaces, and opens the transaction
 │   └── adapters/                # what serves every subject
@@ -73,7 +74,11 @@ As in the app, a subject has everything about it in its folder: its `postgres/` 
 
 `changes/` is not a subject. It is what every subject goes through, and the only one of the rules that knows them all. It opens the transaction, so that a change to a routine and the record that it was applied are saved together, and it gathers what changed. A new subject adds a few lines there.
 
-`UnitOfWork` is what the work of one change goes through: all of it is kept, or none. It gives the repository of each subject, such as `Tasks()`, so a use case receives only the one it needs and does not know there is a transaction.
+`UnitOfWork` and `Repositories` are two things because they last a different time. There is one `UnitOfWork`, for as long as the API runs, and its only function, `Run`, opens a transaction. The `Repositories` exist only while that transaction is open, and all of them work in it: everything is kept, or nothing. So no repository can be reached without a transaction.
+
+- `Repositories` has one repository for each subject, such as `Tasks()`, and nothing else. What reads or writes data belongs in the repository of its subject.
+- A use case receives only the repositories it needs, and does not know there is a transaction. One that changes two subjects receives two.
+- Nothing that cannot be undone happens inside `Run`, such as sending a notification. That is what events are for, as in [ADR 0004](adr/0004-events-in-postgres.md).
 
 `ApplyChange` surrounds every use case that changes something, so checking who is asking, and applying each change once, is written in one place. Both happen while the home is held for this change, so nobody can leave it in between. See [ADR 0002](adr/0002-own-offline-sync-with-field-level-merge.md) and [ADR 0005](adr/0005-rules-apart-from-database-and-http.md).
 
@@ -149,6 +154,6 @@ The interface:
 
 Do not create one between two modules of ours that have a single implementation, for code without rules, such as screens and what connects the parts, or for basic types such as dates and IDs.
 
-`TaskRepository` in the app, and `changes.Repository` in the API, are the examples to follow.
+`TaskRepository` in the app, and `tasks.Repository` in the API, are the examples to follow.
 
 This is easy to change, so it is not an ADR. When a rule gets in the way, change it here in the same pull request.

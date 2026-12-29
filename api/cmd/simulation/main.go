@@ -60,7 +60,7 @@ func run(ctx context.Context) error {
 	defer logins.server.Close()
 
 	handler, err := httpapi.NewHandler(
-		changespostgres.Repository{Database: pool},
+		changespostgres.UnitOfWork{Database: pool}, changespostgres.Reader{Database: pool},
 		httpapi.Identity{Issuer: logins.server.URL, KeysURL: logins.server.URL},
 		slog.New(slog.NewJSONHandler(os.Stderr, nil)),
 	)

@@ -21,15 +21,18 @@ import (
 const maxRequestBytes = 64 << 10
 
 type server struct {
-	repository changes.Repository
+	unitOfWork changes.UnitOfWork
+	reader     changes.Reader
 }
 
 var _ contract.StrictServerInterface = server{}
 
 // NewHandler answers every route of the contract.
-func NewHandler(repository changes.Repository, identity Identity, logger *slog.Logger) (http.Handler, error) {
+func NewHandler(
+	unitOfWork changes.UnitOfWork, reader changes.Reader, identity Identity, logger *slog.Logger,
+) (http.Handler, error) {
 	routes := contract.HandlerWithOptions(
-		contract.NewStrictHandlerWithOptions(server{repository}, nil, contract.StrictHTTPServerOptions{
+		contract.NewStrictHandlerWithOptions(server{unitOfWork, reader}, nil, contract.StrictHTTPServerOptions{
 			RequestErrorHandlerFunc:  malformed,
 			ResponseErrorHandlerFunc: failed,
 		}),

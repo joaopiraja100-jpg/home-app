@@ -16,7 +16,7 @@ func (server server) GetChanges(
 	if request.Params.After != nil {
 		cursor = *request.Params.After
 	}
-	changed, err := changesusecases.GetChanges(ctx, server.repository, personOf(ctx), request.HomeID, cursor)
+	changed, err := changesusecases.GetChanges(ctx, server.reader, personOf(ctx), request.HomeID, cursor)
 	if err != nil {
 		return nil, err
 	}

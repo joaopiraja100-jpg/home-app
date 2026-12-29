@@ -12,9 +12,9 @@ import (
 
 // GetChanges tells a person what changed in the home after the cursor. Zero is everything.
 func GetChanges(
-	ctx context.Context, repository changes.Repository, personID, homeID uuid.UUID, cursor int64,
+	ctx context.Context, reader changes.Reader, personID, homeID uuid.UUID, cursor int64,
 ) (changes.HomeChanges, error) {
-	changed, err := repository.ChangedAfter(ctx, homeID, cursor)
+	changed, err := reader.ChangedAfter(ctx, homeID, cursor)
 	if err != nil {
 		return changes.HomeChanges{}, err
 	}

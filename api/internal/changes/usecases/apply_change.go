@@ -10,26 +10,26 @@ import (
 
 // ApplyChange does the work of a change once, however many times the change arrives. It says whether this was the time.
 func ApplyChange(
-	ctx context.Context, repository changes.Repository, change changes.Change, work func(changes.UnitOfWork) error,
+	ctx context.Context, unitOfWork changes.UnitOfWork, change changes.Change, work func(changes.Repositories) error,
 ) (bool, error) {
 	var repeated bool
-	err := repository.Change(ctx, change.HomeID, func(unit changes.UnitOfWork) error {
+	err := unitOfWork.Run(ctx, change.HomeID, func(repositories changes.Repositories) error {
 		// Checked here because the person may have left while this change waited for another one.
-		member, err := unit.HasMember(ctx, change.PersonID)
+		member, err := repositories.Homes().HasMember(ctx, change.PersonID)
 		if err != nil {
 			return err
 		}
 		if !member {
 			return homes.ErrNoSuchHome
 		}
-		repeated, err = unit.WasApplied(ctx, change.ID)
+		repeated, err = repositories.Changes().WasApplied(ctx, change.ID)
 		if err != nil || repeated {
 			return err
 		}
-		if err := work(unit); err != nil {
+		if err := work(repositories); err != nil {
 			return err
 		}
-		return unit.SaveChange(ctx, change)
+		return repositories.Changes().Save(ctx, change)
 	})
 	return err == nil && !repeated, err
 }

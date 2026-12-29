@@ -110,7 +110,7 @@ func runWithAPI(m *testing.M) (int, error) {
 
 func startAPI(keysURL string, logs io.Writer) (*httptest.Server, error) {
 	handler, err := httpapi.NewHandler(
-		changespostgres.Repository{Database: pool},
+		changespostgres.UnitOfWork{Database: pool}, changespostgres.Reader{Database: pool},
 		httpapi.Identity{Issuer: issuer, KeysURL: keysURL},
 		slog.New(slog.NewJSONHandler(logs, nil)),
 	)
