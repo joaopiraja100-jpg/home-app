@@ -207,6 +207,20 @@ class SyncTest {
         }
 
     @Test
+    fun `what was saved is kept and sent even if the app closes at that moment`() =
+        withTwoPhones { server ->
+            marina.tap("Add")
+            marina.type("Water the fern")
+            marina.tapAndCloseApp("Save routine")
+            assertEquals(emptyList(), server.routines)
+
+            marina.openApp()
+            marina.sees("Water the fern")
+            nextSync()
+            caio.sees("Water the fern")
+        }
+
+    @Test
     fun `the log says what arrived when the phone downloads everything`() =
         withTwoPhones { server ->
             caio.addRoutine("Feed the cat")

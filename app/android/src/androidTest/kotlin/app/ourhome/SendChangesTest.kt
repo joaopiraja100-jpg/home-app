@@ -41,7 +41,8 @@ class SendChangesTest {
         screen.onNodeWithText("Add").performClick()
         screen.onNode(hasSetTextAction()).performTextInput(TASK)
         screen.onNodeWithText("Save routine").performClick()
-        screen.waitUntilExactlyOneExists(hasText(TASK), TIMEOUT)
+        // The text field has the same text until the list opens.
+        screen.waitUntilExactlyOneExists(hasText(TASK) and !hasSetTextAction(), TIMEOUT)
         activity.moveToState(Lifecycle.State.DESTROYED)
 
         app.server.isOut = false

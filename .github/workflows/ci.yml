@@ -121,8 +121,9 @@ jobs:
           disable-animations: true
           working-directory: app
           script: ./gradlew :android:connectedDebugAndroidTest
-      - name: Show what ran, and fail if nothing did
-        run: grep -rhoE '<testsuite [^>]*|<testcase [^>]*' app/android/build/outputs/androidTest-results --include='*.xml'
+      - name: Show what ran and why it failed, and fail if nothing ran
+        if: always()
+        run: grep -rhE -A 8 '<testsuite |<testcase |<failure' app/android/build/outputs/androidTest-results --include='*.xml'
       - name: Keep the reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

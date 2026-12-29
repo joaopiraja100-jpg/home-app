@@ -69,6 +69,10 @@ class SimulatedPhone internal constructor(
     /** Everything the person typed. */
     internal val typed: List<String> get() = surroundings.typed
 
+    /** How many times the app asked the system to send its changes later, even if it is closed. */
+    @Volatile var timesAskedToSendLater = 0
+        private set
+
     /** Everything the app wrote in its log. */
     val logged = CopyOnWriteArrayList<String>()
     internal val isOnline get() = connection.isUp.value
@@ -98,6 +102,7 @@ class SimulatedPhone internal constructor(
                 timeZone = TimeZoneContext.System.get("America/Sao_Paulo"),
                 pause = surroundings::pause,
                 connectionReturned = connection.returned,
+                sendLater = { timesAskedToSendLater++ },
                 log = ::log,
             )
         val database = openDatabase(data)
@@ -110,6 +115,22 @@ class SimulatedPhone internal constructor(
         ui.runOnUiThread { closing.destroy() }
         running = null
         ui.waitForIdle()
+        closing.closeDatabase()
+    }
+
+    /** Closes the app before it has the time to do anything about the tap. */
+    fun tapAndCloseApp(text: String) {
+        val closing = checkNotNull(running) { "The app is closed" }
+        val askedBefore = timesAskedToSendLater
+        val button = node(hasText(text) and hasClickAction())
+        ui.waitForIdle()
+        ui.runOnUiThread {
+            button.performClick()
+            closing.destroy()
+            running = null
+        }
+        ui.waitForIdle()
+        surroundings.waitFor("$name: what was done to be kept and sent later") { timesAskedToSendLater > askedBefore }
         closing.closeDatabase()
     }
 
